@@ -2,29 +2,37 @@
 ### EXAMPLE CODES FOR RUNNING FOXNET FROM NLRX ###
 ##################################################
 
-# NOTE: for this code to run, you need to set your path to Java correctly.
-# For a Windows machine, see: https://javatutorial.net/set-java-home-windows-10/ although I had to set them as user variables rather than system variables for it to work
+# NOTE: for this code to run, you need to have Java installed and set your path to Java correctly.
+# You can download Java from https://www.java.com/en/download/
+# To set the path on a Windows machine, see: https://javatutorial.net/set-java-home-windows-10/ 
+# however, I had to set them as user variables rather than system variables for it to work
+
 # To check your Java path
 # Sys.getenv("JAVA_HOME")
+# If this doesn't return anything and you have just set your Environmental variables for Java Home and Path,
+# try restarting your computer and run again.
 
+# DISABLE A ERROR ABOUT MEDIA WRAPPER CLASSES THAT HAS NO IMPLICATIONS
+#options(java.parameters = c("-Dcom.sun.media.jai.disableMediaLib=true", "-Xmx2048m"))
+Sys.setenv(JAVA_TOOL_OPTIONS = "-Dcom.sun.media.jai.disableMediaLib=true")
 # OPEN PACKAGE
 
 library(nlrx)
 
 # DEFINE FILE PATHWAYS (adjust as needed)
 
-netlogopath <- file.path("C:/Program Files/NetLogo 6.2.2")
+netlogopath <- file.path("C:/Program Files/NetLogo 7.0.4")
 
-workingdirectory <- "C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet_github/"
+workingdirectory <- "C:/Users/hradskyb/OneDrive - The University of Melbourne/Documents/ABMs/foxnet/"
 
-modelpath <- file.path(paste0(workingdirectory, "foxnet_model/foxnet.nlogo"))
+modelpath <- file.path(paste0(workingdirectory, "foxnet_model/foxnet.nlogox"))
 
 outpath <- file.path(paste0(workingdirectory, "outputs/test")) # outputs will be written here
 
 
 # LOAD NETLOGO
 
-nl <- nl(nlversion = "6.2.2",
+nl <- nl(nlversion = "7.0.4",
          nlpath = netlogopath,
          modelpath = modelpath,
          jvmmem = 1024)
@@ -35,7 +43,6 @@ nl <- nl(nlversion = "6.2.2",
 nl@experiment <- experiment(
   expname = "foxnet_single", # name of output file
   outpath=outpath, # location where output will be saved
-  repetition = 5, #30 #number of repeat model runs (each with a new random seed, set within FoxNet)
   tickmetrics = "true",
   idsetup = "setup",
   idgo = "go",
@@ -138,14 +145,15 @@ nl@experiment <- experiment(
   "popn-structure" = "false",
   "range-size" = "false"))
 
-nl@simdesign <- simdesign_simple(nl = nl, nseeds = 1) # a new random seed is set each model setup run from within FoxNet, so you don't need to set here
+nl@simdesign <- simdesign_simple(nl = nl, nseeds = 2) # number of seeds sets the number of repeat iterations
 
 # run model with progress monitoring - only useful if nseeds > 1 or input variations
-#progressr::handlers("progress")
-#results <- progressr::with_progress(run_nl_all(nl))
+
+ progressr::handlers("progress")
+ results <- progressr::with_progress(run_nl_all(nl))
 
 # OR run model without progress monitoring
-results <- run_nl_all(nl = nl)
+# results <- run_nl_all(nl = nl)
 
 # Attach results to nl object:
 setsim(nl, "simoutput") <- results
@@ -161,7 +169,6 @@ write_simoutput(nl)
 nl@experiment <- experiment(
   expname = "foxnet_baitedvunbaited", # name of output file
   outpath=outpath, #location where output will be saved
-  repetition = 30, #number of repeat model runs (each with a new random seed, set within FoxNet)
   tickmetrics = "true",
   idsetup = "setup",
   idgo = "go",
@@ -263,7 +270,7 @@ nl@experiment <- experiment(
     "popn-structure" = "false",
     "range-size" = "false")) 
 
-nl@simdesign <- simdesign_distinct(nl = nl, nseeds = 1)
+nl@simdesign <- simdesign_distinct(nl = nl, nseeds = 30)
 
 # run model with progress monitoring - only useful if you've got more than one run
 progressr::handlers("progress")
@@ -288,7 +295,6 @@ analyze_nl(nl)
 nl@experiment <- experiment(
   expname = "foxnet_bait_litter", # name of output file
   outpath=outpath, #location where output will be saved
-  repetition = 30, #number of repeat model runs (each with a new random seed, set within FoxNet)
   tickmetrics = "true",
   idsetup = "setup",
   idgo = "go",
