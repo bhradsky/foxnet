@@ -1,0 +1,31 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: FoxNet
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Bronwyn
+    name-particle: A
+    family-names: Hradsky
+    email: hradskyb@unimelb.edu.au
+    affiliation: University of Melbourne
+    orcid: 'https://orcid.org/0000-0002-0141-020X'
+  - given-names: Luke
+    family-names: Kelly
+    name-particle: T
+  - given-names: Alan
+    family-names: Robley
+  - given-names: Brendan
+    name-particle: A
+    family-names: Wintle
+identifiers:
+  - type: doi
+    value: 10.1111/1365-2664.13374
+repository-code: 'https://doi.org/10.5281/zenodo.2572045'
+license: CC-BY-4.0
+version: v2.1.0
+date-released: '2026-12-15'
