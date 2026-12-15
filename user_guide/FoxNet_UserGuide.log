@@ -1,0 +1,869 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.15)  15 DEC 2026 18:02
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**FoxNet_UserGuide.tex
+(./FoxNet_UserGuide.tex
+LaTeX2e <2026-11-01>
+L3 programming layer <2026-12-02>
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2026-06-04 v1.4n Standard LaTeX document class
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/base/size10.clo
+File: size10.clo 2026-06-04 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count276
+\c@section=\count277
+\c@subsection=\count278
+\c@subsubsection=\count279
+\c@paragraph=\count280
+\c@subparagraph=\count281
+\c@figure=\count282
+\c@table=\count283
+\abovecaptionskip=\skip50
+\belowcaptionskip=\skip51
+\bibindent=\dimen150
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/xcolor/xcolor.sty
+Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 274.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics-def/pdftex.def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics/mathcolor.ltx)
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1349.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1353.
+Package xcolor Info: Model `RGB' extended on input line 1365.
+Package xcolor Info: Model `HTML' substituted by `rgb' on input line 1367.
+Package xcolor Info: Model `Hsb' substituted by `hsb' on input line 1368.
+Package xcolor Info: Model `tHsb' substituted by `hsb' on input line 1369.
+Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
+Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
+Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/geometry/geometry.sty
+Package: geometry 2026/11/24 v6.3a Page Geometry
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics/keyval.sty
+Package: keyval 2026-06-01 v1.15 key=value parser (DPC)
+\KV@toks@=\toks17
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/iftex/ifvtex.sty
+Package: ifvtex 2026/10/27 v1.7 ifvtex compatibility package
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/iftex/iftex.sty
+Package: iftex 2026/11/17 v1.0h TeX engine tests
+))
+\Gm@cnth=\count284
+\Gm@cntv=\count285
+\c@Gm@tempcnt=\count286
+\Gm@bindingoffset=\dimen151
+\Gm@wd@mp=\dimen152
+\Gm@odd@mp=\dimen153
+\Gm@even@mp=\dimen154
+\Gm@layoutwidth=\dimen155
+\Gm@layoutheight=\dimen156
+\Gm@layouthoffset=\dimen157
+\Gm@layoutvoffset=\dimen158
+\Gm@dimlist=\toks18
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsmath/amsmath.sty
+Package: amsmath 2026-08-26 v2.18e AMS math features
+\@mathmargin=\skip52
+For additional information on amsmath, use the `?' option.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsmath/amstext.sty
+Package: amstext 2026/06/26 v2.01 AMS text
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsmath/amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks19
+\ex@=\dimen159
+)) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsmath/amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen160
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsmath/amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count287
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count288
+\leftroot@=\count289
+LaTeX Info: Redefining \overline on input line 370.
+LaTeX Info: Redefining \colon on input line 381.
+\classnum@=\count290
+\DOTSCASE@=\count291
+LaTeX Info: Redefining \ldots on input line 467.
+LaTeX Info: Redefining \dots on input line 470.
+LaTeX Info: Redefining \cdots on input line 591.
+\Mathstrutbox@=\box53
+\strutbox@=\box54
+LaTeX Info: Redefining \big on input line 693.
+LaTeX Info: Redefining \Big on input line 694.
+LaTeX Info: Redefining \bigg on input line 695.
+LaTeX Info: Redefining \Bigg on input line 696.
+\big@size=\dimen161
+LaTeX Font Info:    Redeclaring font encoding OML on input line 714.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 715.
+\macc@depth=\count292
+LaTeX Info: Redefining \bmod on input line 876.
+LaTeX Info: Redefining \pmod on input line 881.
+LaTeX Info: Redefining \smash on input line 911.
+LaTeX Info: Redefining \relbar on input line 941.
+LaTeX Info: Redefining \Relbar on input line 942.
+\c@MaxMatrixCols=\count293
+\dotsspace@=\muskip17
+\c@parentequation=\count294
+\dspbrk@lvl=\count295
+\tag@help=\toks20
+\row@=\count296
+\column@=\count297
+\maxfields@=\count298
+\andhelp@=\toks21
+\eqnshift@=\dimen162
+\alignsep@=\dimen163
+\tagshift@=\dimen164
+\tagwidth@=\dimen165
+\totwidth@=\dimen166
+\lineht@=\dimen167
+\@envbody=\toks22
+\multlinegap=\skip53
+\multlinetaggap=\skip54
+\mathdisplay@stack=\toks23
+LaTeX Info: Redefining \[ on input line 2937.
+LaTeX Info: Redefining \] on input line 2938.
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsfonts/amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsfonts/amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+)) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/base/fontenc.sty
+Package: fontenc 2026-07-31 v2.2a Standard LaTeX package
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/base/inputenc.sty
+Package: inputenc 2024/02/08 v1.3d Input encoding file
+\inpenc@prehook=\toks24
+\inpenc@posthook=\toks25
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/base/textcomp.sty
+Package: textcomp 2024/04/24 v2.1b Standard LaTeX package
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/lmodern.sty
+Package: lmodern 2015/05/01 v1.6.1 Latin Modern Fonts
+LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
+(Font)                  OT1/cmr/m/n --> OT1/lmr/m/n on input line 22.
+LaTeX Font Info:    Overwriting symbol font `letters' in version `normal'
+(Font)                  OML/cmm/m/it --> OML/lmm/m/it on input line 23.
+LaTeX Font Info:    Overwriting symbol font `symbols' in version `normal'
+(Font)                  OMS/cmsy/m/n --> OMS/lmsy/m/n on input line 24.
+LaTeX Font Info:    Overwriting symbol font `largesymbols' in version `normal'
+(Font)                  OMX/cmex/m/n --> OMX/lmex/m/n on input line 25.
+LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
+(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 26.
+LaTeX Font Info:    Overwriting symbol font `letters' in version `bold'
+(Font)                  OML/cmm/b/it --> OML/lmm/b/it on input line 27.
+LaTeX Font Info:    Overwriting symbol font `symbols' in version `bold'
+(Font)                  OMS/cmsy/b/n --> OMS/lmsy/b/n on input line 28.
+LaTeX Font Info:    Overwriting symbol font `largesymbols' in version `bold'
+(Font)                  OMX/cmex/m/n --> OMX/lmex/m/n on input line 29.
+LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
+(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 31.
+LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
+(Font)                  OT1/cmss/m/n --> OT1/lmss/m/n on input line 32.
+LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
+(Font)                  OT1/cmr/m/it --> OT1/lmr/m/it on input line 33.
+LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
+(Font)                  OT1/cmtt/m/n --> OT1/lmtt/m/n on input line 34.
+LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `bold'
+(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 35.
+LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
+(Font)                  OT1/cmss/bx/n --> OT1/lmss/bx/n on input line 36.
+LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
+(Font)                  OT1/cmr/bx/it --> OT1/lmr/bx/it on input line 37.
+LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
+(Font)                  OT1/cmtt/m/n --> OT1/lmtt/m/n on input line 38.
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/fancyvrb/fancyvrb.sty
+Package: fancyvrb 2026/12/01 5.0 verbatim text (tvz,hv)
+\c@FV@Env=\count299
+\FV@CodeLineNo=\count300
+\FV@InFile=\read2
+\FV@TabBox=\box55
+\c@FancyVerbLine=\count301
+\FV@StepNumber=\count302
+\FV@OutFile=\write3
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/framed/framed.sty
+Package: framed 2011/10/22 v 0.96: framed or shaded text with page breaks
+\OuterFrameSep=\skip55
+\fb@frw=\dimen168
+\fb@frh=\dimen169
+\FrameRule=\dimen170
+\FrameSep=\dimen171
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics/graphicx.sty
+Package: graphicx 2026-06-26 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics/graphics.sty
+Package: graphics 2026-05-17 v1.4h Standard LaTeX Graphics (DPC,SPQR)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics/trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+)
+\Gin@req@height=\dimen172
+\Gin@req@width=\dimen173
+)
+\pandoc@box=\box56
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/float/float.sty
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count303
+\float@exts=\toks26
+\float@box=\box57
+\@float@everytoks=\toks27
+\@floatcapt=\box58
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/booktabs/booktabs.sty
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen174
+\lightrulewidth=\dimen175
+\cmidrulewidth=\dimen176
+\belowrulesep=\dimen177
+\belowbottomsep=\dimen178
+\aboverulesep=\dimen179
+\abovetopsep=\dimen180
+\cmidrulesep=\dimen181
+\cmidrulekern=\dimen182
+\defaultaddspace=\dimen183
+\@cmidla=\count304
+\@cmidlb=\count305
+\@aboverulesep=\dimen184
+\@belowrulesep=\dimen185
+\@thisruleclass=\count306
+\@lastruleclass=\count307
+\@thisrulewidth=\dimen186
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/tools/longtable.sty
+Package: longtable 2026-10-05 v4.28 Multi-page Table package (DPC)
+\LTleft=\skip56
+\LTright=\skip57
+\LTpre=\skip58
+\LTpost=\skip59
+\LTchunksize=\count308
+\LTcapwidth=\dimen187
+\LT@head=\box59
+\LT@firsthead=\box60
+\LT@foot=\box61
+\LT@lastfoot=\box62
+\LT@gbox=\box63
+\LT@cols=\count309
+\LT@rows=\count310
+\c@LT@tables=\count311
+\c@LT@chunks=\count312
+\LT@p@ftn=\toks28
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/tools/array.sty
+Package: array 2026/06/26 v2.7b Tabular extension package (FMi)
+\col@sep=\dimen188
+\ar@mcellbox=\box64
+\extrarowheight=\dimen189
+\NC@list=\toks29
+\extratabsurround=\skip60
+\backup@length=\skip61
+\ar@cellbox=\box65
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/multirow/multirow.sty
+Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
+\multirow@colwidth=\skip62
+\multirow@cntb=\count313
+\multirow@dima=\skip63
+\bigstrutjot=\dimen190
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/wrapfig/wrapfig.sty
+\wrapoverhang=\dimen191
+\WF@size=\dimen192
+\c@WF@wrappedlines=\count314
+\WF@box=\box66
+\WF@everypar=\toks30
+Package: wrapfig 2003/01/31  v 3.6
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/colortbl/colortbl.sty
+Package: colortbl 2026/05/01 v1.0l Color table columns (DPC)
+new hooks used!!
+\minrowclearance=\skip64
+\rownum=\count315
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/pdflscape/pdflscape.sty
+Package: pdflscape 2025-06-23 v0.14 Display of landscape pages in PDF
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/pdflscape/pdflscape-nometadata.sty
+Package: pdflscape-nometadata 2025-06-23 v0.14 Display of landscape pages in PDF (HO)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/graphics/lscape.sty
+Package: lscape 2020/05/28 v3.02 Landscape Pages (DPC)
+)
+Package pdflscape Info: Auto-detected driver: pdftex on input line 81.
+)) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/tools/tabularx.sty
+Package: tabularx 2026-06-01 v2.12a `tabularx' package (DPC)
+\TX@col@width=\dimen193
+\TX@old@table=\dimen194
+\TX@old@col=\dimen195
+\TX@target=\dimen196
+\TX@delta=\dimen197
+\TX@cols=\count316
+\TX@ftn=\toks31
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/xltabular/xltabular.sty
+Package: xltabular 2025/02/28 v0.2i `xltabular' package (hv,RN)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count317
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/ltablex/ltablex.sty
+Package: ltablex 2014/08/13 v1.1 Modified tabularx
+)) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/threeparttable/threeparttable.sty
+Package: threeparttable 2003/06/13  v 3.0
+\@tempboxb=\box67
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/threeparttablex/threeparttablex.sty
+Package: threeparttablex 2013/07/23 v0.3 by daleif
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/environ/environ.sty
+Package: environ 2014/05/04 v0.3 A new way to define environments
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/trimspaces/trimspaces.sty
+Package: trimspaces 2009/09/17 v1.1 Trim spaces around a token list
+))
+\TPTL@width=\skip65
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/ulem/ulem.sty
+\UL@box=\box68
+\UL@hyphenbox=\box69
+\UL@skip=\skip66
+\UL@hook=\toks32
+\UL@height=\dimen198
+\UL@pe=\count318
+\UL@pixel=\dimen199
+\ULC@box=\box70
+Package: ulem 2019/11/18
+\ULdepth=\dimen256
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/makecell/makecell.sty
+Package: makecell 2009/08/03 V0.1e Managing of Tab Column Heads and Cells
+\rotheadsize=\dimen257
+\c@nlinenum=\count319
+\TeXr@lab=\toks33
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/bookmark/bookmark.sty
+Package: bookmark 2026-10-17 v1.33 PDF bookmarks (HO)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/hyperref/hyperref.sty
+Package: hyperref 2026-12-01 v7.01u Hypertext links for LaTeX
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2026-10-28 v0.34 Utility functions of pdfTeX for LuaTeX (HO)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/infwarerr/infwarerr.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+)) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/hycolor/hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/nameref/nameref.sty
+Package: nameref 2026-11-03 v2.60 Cross-referencing by name of section
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/refcount/refcount.sty
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
+Package: gettitlestring 2026/10/27 v1.6a Cleanup title references (HO)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/kvoptions/kvoptions.sty
+Package: kvoptions 2026-10-27 v3.17 Key value format for package options (HO)
+))
+\c@section@level=\count320
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/stringenc/stringenc.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO)
+)
+\@linkdim=\dimen258
+\Hy@linkcounter=\count321
+\Hy@pagecounter=\count322
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/hyperref/pd1enc.def
+File: pd1enc.def 2026-12-01 v7.01u Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/intcalc/intcalc.sty
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count323
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/hyperref/puenc.def
+File: puenc.def 2026-12-01 v7.01u Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
+)
+Package hyperref Info: Option `unicode' set `true' on input line 4069.
+Package hyperref Info: Hyper figures OFF on input line 4198.
+Package hyperref Info: Link nesting OFF on input line 4203.
+Package hyperref Info: Hyper index ON on input line 4206.
+Package hyperref Info: Plain pages OFF on input line 4213.
+Package hyperref Info: Backreferencing OFF on input line 4218.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4465.
+\c@Hy@tempcnt=\count324
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/url/url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+LaTeX Info: Redefining \url on input line 4807.
+\XeTeXLinkMargin=\dimen259
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/bitset/bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO)
+))
+\Fld@menulength=\count325
+\Field@Width=\dimen260
+\Fld@charsize=\dimen261
+Package hyperref Info: Hyper figures OFF on input line 6093.
+Package hyperref Info: Link nesting OFF on input line 6098.
+Package hyperref Info: Hyper index ON on input line 6101.
+Package hyperref Info: backreferencing OFF on input line 6108.
+Package hyperref Info: Link coloring OFF on input line 6113.
+Package hyperref Info: Link coloring with OCG OFF on input line 6118.
+Package hyperref Info: PDF/A mode OFF on input line 6123.
+\Hy@abspage=\count326
+\c@Item=\count327
+\c@Hfootnote=\count328
+)
+Package hyperref Info: Driver (autodetected): hpdftex.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/hyperref/hpdftex.def
+File: hpdftex.def 2026-12-01 v7.01u Hyperref driver for pdfTeX
+\Fld@listcount=\count329
+\c@bookmark@seq@number=\count330
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 284.
+)
+\Hy@SectionHShift=\skip67
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/l3kernel/l3backend-pdftex.def
+File: l3backend-pdftex.def 2026-12-02 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count331
+) (c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/bookmark/bkm-pdftex.def
+File: bkm-pdftex.def 2026-10-17 v1.33 bookmark driver for pdfTeX (HO)
+\BKM@id=\count332
+))
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 134.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/t1lmr.fd
+File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+) (./FoxNet_UserGuide.aux)
+\openout1 = `FoxNet_UserGuide.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 134.
+LaTeX Font Info:    ... okay on input line 134.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
+))
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+*geometry* verbose mode - [ preamble ] result:
+* driver: pdftex
+* paper: <default>
+* layout: <same size as paper>
+* layoutoffset:(h,v)=(0.0pt,0.0pt)
+* modes: 
+* h-part:(L,W,R)=(72.26999pt, 469.75502pt, 72.26999pt)
+* v-part:(T,H,B)=(72.26999pt, 650.43001pt, 72.26999pt)
+* \paperwidth=614.295pt
+* \paperheight=794.96999pt
+* \textwidth=469.75502pt
+* \textheight=650.43001pt
+* \oddsidemargin=0.0pt
+* \evensidemargin=0.0pt
+* \topmargin=-37.0pt
+* \headheight=12.0pt
+* \headsep=25.0pt
+* \topskip=10.0pt
+* \footskip=30.0pt
+* \marginparwidth=65.0pt
+* \marginparsep=11.0pt
+* \columnsep=10.0pt
+* \skip\footins=9.0pt plus 4.0pt minus 2.0pt
+* \hoffset=0.0pt
+* \voffset=0.0pt
+* \mag=1000
+* \@twocolumnfalse
+* \@twosidefalse
+* \@mparswitchfalse
+* \@reversemarginfalse
+* (1in=72.27pt=25.4mm, 1cm=28.453pt)
+
+Package hyperref Info: Link coloring OFF on input line 134.
+(./FoxNet_UserGuide.toc
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 7.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/ot1lmr.fd
+File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line 7.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/omllmm.fd
+File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 7.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/omslmsy.fd
+File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 7.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/omxlmex.fd
+File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 7.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 7.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 7.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 7.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 7.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+) [1
+
+{c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}])
+\tf@toc=\write4
+\openout4 = `FoxNet_UserGuide.toc'.
+
+[2]
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 183.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/ts1lmr.fd
+File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 205.
+(c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/t1lmtt.fd
+File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+) [3{c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}]
+Underfull \hbox (badness 3579) in paragraph at lines 243--263
+\T1/lmr/m/n/10 raster layer, the \T1/lmtt/m/n/10 uninhabitable-raster-value\T1/lmr/m/n/10 , \T1/lmtt/m/n/10 second-habitat-raster-value\T1/lmr/m/n/10 , \T1/lmtt/m/n/10 hab2:hab1\T1/lmr/m/n/10 ,
+ []
+
+[4] [5] [6]
+<figures/flowchart.png, id=141, 553.06625pt x 1170.3725pt>
+File: figures/flowchart.png Graphic file (type png)
+<use figures/flowchart.png>
+Package pdftex.def Info: figures/flowchart.png  used on input line 517.
+(pdftex.def)             Requested size: 234.8775pt x 497.03563pt.
+[7] [8 <./figures/flowchart.png>]
+Underfull \hbox (badness 1248) in paragraph at lines 578--585
+[]\T1/lmr/m/n/10 Model out-puts are up-dated (and plot-ted if spec-i-fied). Out-puts can in-clude age struc-ture,
+ []
+
+[9]
+
+LaTeX Warning: Hyper reference `anchor' on page 10 undefined on input line 662.
+
+[10] [11]
+<figures/FoxNet_interface2.png, id=235, 2221.54968pt x 1081.03876pt>
+File: figures/FoxNet_interface2.png Graphic file (type png)
+<use figures/FoxNet_interface2.png>
+Package pdftex.def Info: figures/FoxNet_interface2.png  used on input line 841.
+(pdftex.def)             Requested size: 469.75502pt x 228.5754pt.
+[12]
+<figures/FoxNet_topscreen2.png, id=247, 1896.33469pt x 174.6525pt>
+File: figures/FoxNet_topscreen2.png Graphic file (type png)
+<use figures/FoxNet_topscreen2.png>
+Package pdftex.def Info: figures/FoxNet_topscreen2.png  used on input line 858.
+(pdftex.def)             Requested size: 469.75502pt x 43.26326pt.
+<figures/FoxNet_bottomscreen2.png, id=248, 1295.59032pt x 198.7425pt>
+File: figures/FoxNet_bottomscreen2.png Graphic file (type png)
+<use figures/FoxNet_bottomscreen2.png>
+Package pdftex.def Info: figures/FoxNet_bottomscreen2.png  used on input line 864.
+(pdftex.def)             Requested size: 469.75502pt x 72.05974pt.
+[13 <./figures/FoxNet_interface2.png> <./figures/FoxNet_topscreen2.png> <./figures/FoxNet_bottomscreen2.png>] [14]
+Underfull \hbox (badness 10000) in paragraph at lines 904--907
+
+ []
+
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <8> on input line 963.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <6> on input line 963.
+<figures/FoxNet_basic-scenario.png, id=262, 401.5pt x 401.5pt>
+File: figures/FoxNet_basic-scenario.png Graphic file (type png)
+<use figures/FoxNet_basic-scenario.png>
+Package pdftex.def Info: figures/FoxNet_basic-scenario.png  used on input line 966.
+(pdftex.def)             Requested size: 234.8775pt x 234.88573pt.
+[15]
+<figures/FoxNet_basic_fox1.png, id=272, 401.5pt x 401.5pt>
+File: figures/FoxNet_basic_fox1.png Graphic file (type png)
+<use figures/FoxNet_basic_fox1.png>
+Package pdftex.def Info: figures/FoxNet_basic_fox1.png  used on input line 986.
+(pdftex.def)             Requested size: 155.02pt x 155.02213pt.
+<figures/FoxNet_basic_fox2.png, id=273, 401.5pt x 401.5pt>
+File: figures/FoxNet_basic_fox2.png Graphic file (type png)
+<use figures/FoxNet_basic_fox2.png>
+Package pdftex.def Info: figures/FoxNet_basic_fox2.png  used on input line 987.
+(pdftex.def)             Requested size: 155.02pt x 155.02213pt.
+<figures/FoxNet_basic_fox3.png, id=274, 401.5pt x 401.5pt>
+File: figures/FoxNet_basic_fox3.png Graphic file (type png)
+<use figures/FoxNet_basic_fox3.png>
+Package pdftex.def Info: figures/FoxNet_basic_fox3.png  used on input line 988.
+(pdftex.def)             Requested size: 155.02pt x 155.02213pt.
+[16 <./figures/FoxNet_basic-scenario.png> <./figures/FoxNet_basic_fox1.png> <./figures/FoxNet_basic_fox2.png> <./figures/FoxNet_basic_fox3.png>]
+<figures/FoxNet_density_y5w13.png, id=284, 349.90726pt x 129.48375pt>
+File: figures/FoxNet_density_y5w13.png Graphic file (type png)
+<use figures/FoxNet_density_y5w13.png>
+Package pdftex.def Info: figures/FoxNet_density_y5w13.png  used on input line 1016.
+(pdftex.def)             Requested size: 469.75502pt x 173.8333pt.
+
+Overfull \hbox (3.70146pt too wide) in paragraph at lines 1030--1035
+\T1/lmr/m/n/10 The \T1/lmr/bx/n/10 basic-scenario \T1/lmr/m/n/10 de-faults to plot-ting the den-sity of \T1/lmr/m/it/10 foxes \T1/lmr/m/n/10 and \T1/lmr/m/it/10 fox-families \T1/lmr/m/n/10 within the \T1/lmtt/m/n/10 region-of-interest\T1/lmr/m/n/10 .
+ []
+
+
+Overfull \hbox (13.77988pt too wide) in paragraph at lines 1071--1075
+\T1/lmr/m/n/10 Have a play with the in-put pa-ram-e-ters. For ex-am-ple, try mak-ing \T1/lmtt/m/n/10 landscape-size \T1/lmr/m/n/10 larger, \T1/lmtt/m/n/10 initial-fox-density
+ []
+
+[17 <./figures/FoxNet_density_y5w13.png>] [18]
+<figures/FoxNet_baits_1km.png, id=294, 401.5pt x 401.5pt>
+File: figures/FoxNet_baits_1km.png Graphic file (type png)
+<use figures/FoxNet_baits_1km.png>
+Package pdftex.def Info: figures/FoxNet_baits_1km.png  used on input line 1116.
+(pdftex.def)             Requested size: 211.38832pt x 211.39104pt.
+
+LaTeX Warning: Hyper reference `anchor' on page 19 undefined on input line 1136.
+
+<figures/FoxNet_baits_4km.png, id=295, 401.5pt x 401.5pt>
+File: figures/FoxNet_baits_4km.png Graphic file (type png)
+<use figures/FoxNet_baits_4km.png>
+Package pdftex.def Info: figures/FoxNet_baits_4km.png  used on input line 1142.
+(pdftex.def)             Requested size: 211.38832pt x 211.39104pt.
+<figures/FoxNet_baits_random.png, id=296, 401.5pt x 401.5pt>
+File: figures/FoxNet_baits_random.png Graphic file (type png)
+<use figures/FoxNet_baits_random.png>
+Package pdftex.def Info: figures/FoxNet_baits_random.png  used on input line 1143.
+(pdftex.def)             Requested size: 211.38832pt x 211.39104pt.
+[19 <./figures/FoxNet_baits_1km.png>]
+<figures/FoxNet_baits_05foxes.png, id=305, 349.90726pt x 128.8815pt>
+File: figures/FoxNet_baits_05foxes.png Graphic file (type png)
+<use figures/FoxNet_baits_05foxes.png>
+Package pdftex.def Info: figures/FoxNet_baits_05foxes.png  used on input line 1156.
+(pdftex.def)             Requested size: 469.75502pt x 173.02478pt.
+<figures/FoxNet_baits_baittake.png, id=306, 268.00125pt x 112.0185pt>
+File: figures/FoxNet_baits_baittake.png Graphic file (type png)
+<use figures/FoxNet_baits_baittake.png>
+Package pdftex.def Info: figures/FoxNet_baits_baittake.png  used on input line 1158.
+(pdftex.def)             Requested size: 469.75502pt x 196.34636pt.
+[20 <./figures/FoxNet_baits_4km.png> <./figures/FoxNet_baits_random.png> <./figures/FoxNet_baits_05foxes.png>] [21 <./figures/FoxNet_baits_baittake.png>] [22]
+Underfull \hbox (badness 2221) in paragraph at lines 1249--1251
+[]\T1/lmr/m/n/10 Set the \T1/lmtt/m/n/10 working-directory \T1/lmr/m/n/10 to wher-ever you have saved the FoxNet folder, for ex-am-ple:
+ []
+
+<figures/FoxNet_glenelg_1.png, id=324, 901.3675pt x 687.56876pt>
+File: figures/FoxNet_glenelg_1.png Graphic file (type png)
+<use figures/FoxNet_glenelg_1.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_1.png  used on input line 1281.
+(pdftex.def)             Requested size: 281.85587pt x 215.0011pt.
+<figures/FoxNet_glenelg_nofox.png, id=325, 901.3675pt x 687.56876pt>
+File: figures/FoxNet_glenelg_nofox.png Graphic file (type png)
+<use figures/FoxNet_glenelg_nofox.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_nofox.png  used on input line 1286.
+(pdftex.def)             Requested size: 281.85587pt x 215.0011pt.
+[23 <./figures/FoxNet_glenelg_1.png>] [24 <./figures/FoxNet_glenelg_nofox.png>]
+<figures/FoxNet_glenelg_build1.png, id=342, 909.3975pt x 693.59125pt>
+File: figures/FoxNet_glenelg_build1.png Graphic file (type png)
+<use figures/FoxNet_glenelg_build1.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_build1.png  used on input line 1357.
+(pdftex.def)             Requested size: 281.85587pt x 214.96873pt.
+
+LaTeX Warning: Hyper reference `anchor' on page 25 undefined on input line 1388.
+
+[25 <./figures/FoxNet_glenelg_build1.png>] [26]
+<figures/FoxNet_glenelg_build2.png, id=355, 909.3975pt x 693.59125pt>
+File: figures/FoxNet_glenelg_build2.png Graphic file (type png)
+<use figures/FoxNet_glenelg_build2.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_build2.png  used on input line 1431.
+(pdftex.def)             Requested size: 281.85587pt x 214.96873pt.
+<figures/FoxNet_glenelg_build3.png, id=356, 909.3975pt x 693.59125pt>
+File: figures/FoxNet_glenelg_build3.png Graphic file (type png)
+<use figures/FoxNet_glenelg_build3.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_build3.png  used on input line 1445.
+(pdftex.def)             Requested size: 281.85587pt x 214.96873pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 1448--1454
+\T1/lmtt/m/n/10 my-territory] of fox-families * cells-to-km2 \T1/lmr/m/n/10 or \T1/lmtt/m/n/10 max [count my-territory] of
+ []
+
+[27 <./figures/FoxNet_glenelg_build2.png> <./figures/FoxNet_glenelg_build3.png>]
+<figures/FoxNet_glenelg_build4.png, id=363, 909.3975pt x 693.59125pt>
+File: figures/FoxNet_glenelg_build4.png Graphic file (type png)
+<use figures/FoxNet_glenelg_build4.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_build4.png  used on input line 1486.
+(pdftex.def)             Requested size: 281.85587pt x 214.96873pt.
+<figures/FoxNet_glenelg_build5.png, id=364, 909.3975pt x 693.59125pt>
+File: figures/FoxNet_glenelg_build5.png Graphic file (type png)
+<use figures/FoxNet_glenelg_build5.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_build5.png  used on input line 1511.
+(pdftex.def)             Requested size: 281.85587pt x 214.96873pt.
+[28 <./figures/FoxNet_glenelg_build4.png>]
+<figures/FoxNet_glenelg_build6.png, id=374, 909.3975pt x 693.59125pt>
+File: figures/FoxNet_glenelg_build6.png Graphic file (type png)
+<use figures/FoxNet_glenelg_build6.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_build6.png  used on input line 1533.
+(pdftex.def)             Requested size: 281.85587pt x 214.96873pt.
+[29 <./figures/FoxNet_glenelg_build5.png> <./figures/FoxNet_glenelg_build6.png>]
+<figures/FoxNet_glenelg_swimmingfoxes.png, id=383, 909.3975pt x 693.59125pt>
+File: figures/FoxNet_glenelg_swimmingfoxes.png Graphic file (type png)
+<use figures/FoxNet_glenelg_swimmingfoxes.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_swimmingfoxes.png  used on input line 1579.
+(pdftex.def)             Requested size: 281.85587pt x 214.96873pt.
+[30 <./figures/FoxNet_glenelg_swimmingfoxes.png>]
+<figures/FoxNet_glenelg_coastbarrier.png, id=392, 909.3975pt x 693.59125pt>
+File: figures/FoxNet_glenelg_coastbarrier.png Graphic file (type png)
+<use figures/FoxNet_glenelg_coastbarrier.png>
+Package pdftex.def Info: figures/FoxNet_glenelg_coastbarrier.png  used on input line 1596.
+(pdftex.def)             Requested size: 281.85587pt x 214.96873pt.
+[31 <./figures/FoxNet_glenelg_coastbarrier.png>]
+Overfull \hbox (1727.4888pt too wide) in paragraph at lines 1640--1641
+[]\T1/lmtt/m/n/10 PROJCS["WGS_1984_UTM_Zone_54S",GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],PARAMETER["False_Northing",10000000.0],PARAMETER["Central_Meridian",141.0],PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]] 
+ []
+
+
+Overfull \hbox (84.63239pt too wide) in paragraph at lines 1664--1666
+[]\T1/lmr/m/n/10 A list of ac-cept-able pro-jec-tion co-or-di-nate sys-tems can be found at \T1/lmtt/m/n/10 <https://ccl.northwestern.edu/netlogo/docs/gis.html> 
+ []
+
+
+Overfull \hbox (74.3575pt too wide) in paragraph at lines 1668--1670
+[]\T1/lmr/m/n/10 TIP: It is eas-i-est to save all your GIS lay-ers for cus-tomis-ing FoxNet within \T1/lmtt/m/n/10 foxnet/gis_layers/yournewsubfolder 
+ []
+
+
+Underfull \hbox (badness 1019) in paragraph at lines 1688--1693
+[]\T1/lmr/m/n/10 Your raster should use dif-fer-ent in-te-gers for each habi-tat type as well as un-in-hab-it-able ar-
+ []
+
+[32] [33]
+<figures/density_1run.png, id=419, 526.96875pt x 359.09157pt>
+File: figures/density_1run.png Graphic file (type png)
+<use figures/density_1run.png>
+Package pdftex.def Info: figures/density_1run.png  used on input line 1807.
+(pdftex.def)             Requested size: 281.85587pt x 192.07098pt.
+<figures/density_averaged.png, id=420, 526.96875pt x 359.09157pt>
+File: figures/density_averaged.png Graphic file (type png)
+<use figures/density_averaged.png>
+Package pdftex.def Info: figures/density_averaged.png  used on input line 1817.
+(pdftex.def)             Requested size: 281.85587pt x 192.07098pt.
+[34 <./figures/density_1run.png> <./figures/density_averaged.png (PNG copy)>]
+<figures/density_averaged_smooth5.png, id=426, 526.96875pt x 359.09157pt>
+File: figures/density_averaged_smooth5.png Graphic file (type png)
+<use figures/density_averaged_smooth5.png>
+Package pdftex.def Info: figures/density_averaged_smooth5.png  used on input line 1824.
+(pdftex.def)             Requested size: 187.89914pt x 128.04002pt.
+<figures/density_averaged_smooth15.png, id=427, 526.96875pt x 359.09157pt>
+File: figures/density_averaged_smooth15.png Graphic file (type png)
+<use figures/density_averaged_smooth15.png>
+Package pdftex.def Info: figures/density_averaged_smooth15.png  used on input line 1824.
+(pdftex.def)             Requested size: 187.89914pt x 128.04002pt.
+[35 <./figures/density_averaged_smooth5.png (PNG copy)> <./figures/density_averaged_smooth15.png (PNG copy)>]
+Overfull \hbox (111.54843pt too wide) in paragraph at lines 1847--1849
+[]\T1/lmr/m/n/10 Information on how to use Be-haviourSpace can be found at \T1/lmtt/m/n/10 <https://ccl.northwestern.edu/netlogo/docs/behaviorspace.html>\T1/lmr/m/n/10 . 
+ []
+
+LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10> not available
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 1896.
+
+Overfull \hbox (2.7436pt too wide) detected at line 1897
+[]                         []\T1/lmtt/m/n/10 "go if year = 16 and week-of-year = 0 [export-fox-density-map]"[],  
+ []
+
+[36] [37]
+<figures/demo/habitat-fox-territory-homog-4fox.png, id=457, 401.5pt x 401.5pt>
+File: figures/demo/habitat-fox-territory-homog-4fox.png Graphic file (type png)
+<use figures/demo/habitat-fox-territory-homog-4fox.png>
+Package pdftex.def Info: figures/demo/habitat-fox-territory-homog-4fox.png  used on input line 1990.
+(pdftex.def)             Requested size: 131.53082pt x 131.53355pt.
+<figures/demo/habitat-fox-territory-homog-high-4fox.png, id=458, 401.5pt x 401.5pt>
+File: figures/demo/habitat-fox-territory-homog-high-4fox.png Graphic file (type png)
+<use figures/demo/habitat-fox-territory-homog-high-4fox.png>
+Package pdftex.def Info: figures/demo/habitat-fox-territory-homog-high-4fox.png  used on input line 1991.
+(pdftex.def)             Requested size: 131.53082pt x 131.53355pt.
+<figures/demo/habitat-fox-territory-central-4fox.png, id=459, 401.5pt x 401.5pt>
+File: figures/demo/habitat-fox-territory-central-4fox.png Graphic file (type png)
+<use figures/demo/habitat-fox-territory-central-4fox.png>
+Package pdftex.def Info: figures/demo/habitat-fox-territory-central-4fox.png  used on input line 1992.
+(pdftex.def)             Requested size: 131.53082pt x 131.53355pt.
+<figures/demo/habitat-fox-territory-heterog-4fox.png, id=460, 401.5pt x 401.5pt>
+File: figures/demo/habitat-fox-territory-heterog-4fox.png Graphic file (type png)
+<use figures/demo/habitat-fox-territory-heterog-4fox.png>
+Package pdftex.def Info: figures/demo/habitat-fox-territory-heterog-4fox.png  used on input line 1994.
+(pdftex.def)             Requested size: 131.53082pt x 131.53355pt.
+<figures/demo/habitat-fox-territory-smoothed-4fox.png, id=461, 401.5pt x 401.5pt>
+File: figures/demo/habitat-fox-territory-smoothed-4fox.png Graphic file (type png)
+<use figures/demo/habitat-fox-territory-smoothed-4fox.png>
+Package pdftex.def Info: figures/demo/habitat-fox-territory-smoothed-4fox.png  used on input line 1995.
+(pdftex.def)             Requested size: 131.53082pt x 131.53355pt.
+<figures/demo/habitat-fox-territory-gradient-4fox.png, id=462, 401.5pt x 401.5pt>
+File: figures/demo/habitat-fox-territory-gradient-4fox.png Graphic file (type png)
+<use figures/demo/habitat-fox-territory-gradient-4fox.png>
+Package pdftex.def Info: figures/demo/habitat-fox-territory-gradient-4fox.png  used on input line 1996.
+(pdftex.def)             Requested size: 131.53082pt x 131.53355pt.
+[38 <./figures/demo/habitat-fox-territory-homog-4fox.png> <./figures/demo/habitat-fox-territory-homog-high-4fox.png> <./figures/demo/habitat-fox-territory-central-4fox.png> <./figures/demo/habitat-fox-territory-heterog-4fox.png> <./figures/demo/habitat-fox-territory-smoothed-4fox.png> <./figures/demo/habitat-fox-territory-gradient-4fox.png>]
+<figures/demo/carryingcapacity_demo.png, id=480, 426.6339pt x 426.6339pt>
+File: figures/demo/carryingcapacity_demo.png Graphic file (type png)
+<use figures/demo/carryingcapacity_demo.png>
+Package pdftex.def Info: figures/demo/carryingcapacity_demo.png  used on input line 2046.
+(pdftex.def)             Requested size: 281.85587pt x 281.85916pt.
+[39 <./figures/demo/carryingcapacity_demo.png>]
+<figures/demo/bait_demo.png, id=494, 426.6339pt x 426.6339pt>
+File: figures/demo/bait_demo.png Graphic file (type png)
+<use figures/demo/bait_demo.png>
+Package pdftex.def Info: figures/demo/bait_demo.png  used on input line 2079.
+(pdftex.def)             Requested size: 469.75502pt x 469.76093pt.
+[40] [41 <./figures/demo/bait_demo.png>] [42{c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}{c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}]
+Overfull \hbox (41.27103pt too wide) in paragraph at lines 2251--2257
+[]\T1/lmr/m/n/10 Looks for a \T1/lmr/m/it/10 fox-family \T1/lmr/m/n/10 that lacks an ``al-pha'' \T1/lmr/m/it/10 fox \T1/lmr/m/n/10 of the ap-pro-pri-ate sex within its \T1/lmtt/m/n/10 territory-perception-radius\T1/lmr/m/n/10 .
+ []
+
+[43] [44] [45]
+Overfull \hbox (31.13419pt too wide) in paragraph at lines 2439--2442
+[]\T1/lmr/m/n/10 the \T1/lmtt/m/n/10 dispersal-season-begins \T1/lmr/m/n/10 or \T1/lmtt/m/n/10 dispersal-season-ends \T1/lmr/m/n/10 val-ues are in-com-pat-i-ble the \T1/lmtt/m/n/10 weeks-per-timestep
+ []
+
+
+Overfull \hbox (42.96733pt too wide) in paragraph at lines 2504--2508
+[]\T1/lmtt/m/n/10 Habitat-types \T1/lmr/m/n/10 that are un-avail-able to all agents (e.g. ocean) can be spec-i-fied us-ing the \T1/lmtt/m/n/10 uninhabitable-raster-value\T1/lmr/m/n/10 .
+ []
+
+[46{c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}]
+Underfull \hbox (badness 1117) in paragraph at lines 2541--2545
+[]\T1/lmr/m/n/10 If \T1/lmtt/m/n/10 range-calculation \T1/lmr/m/n/10 is set to ``1 ker-nel, 1 mean'', a sin-gle es-ti-mate of \T1/lmtt/m/n/10 home-range-area \T1/lmr/m/n/10 and
+ []
+
+[47] [48] [49] [50] [51] [52] [53] [54] [55] [56] (./FoxNet_UserGuide.aux)
+ ***********
+LaTeX2e <2026-11-01>
+L3 programming layer <2026-12-02>
+ ***********
+
+LaTeX Warning: There were undefined references.
+
+ ) 
+Here is how much of TeX's memory you used:
+ 13708 strings out of 468869
+ 226632 string characters out of 5449918
+ 726199 words of memory out of 5000000
+ 42510 multiletter control sequences out of 15000+600000
+ 689448 words of font info for 84 fonts, out of 8000000 for 9000
+ 14 hyphenation exceptions out of 8191
+ 88i,8n,93p,1489b,661s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmbx10.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmbx12.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmex10.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi10.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi7.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr10.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr12.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr17.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr6.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr7.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr8.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri10.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri8.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmsy10.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmsy7.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtk10.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtt10.pfb><c:/Users/hradskyb/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmtt8.pfb>
+Output written on FoxNet_UserGuide.pdf (56 pages, 4145615 bytes).
+PDF statistics:
+ 886 PDF objects out of 1000 (max. 8388607)
+ 713 compressed objects within 8 object streams
+ 239 named destinations out of 1000 (max. 500000)
+ 517 words of extra memory for PDF output out of 10000 (max. 10000000)
+

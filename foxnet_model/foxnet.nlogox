@@ -377,17 +377,7 @@ profiler:reset         ;; clear the data</button>
     <monitor x="1605" precision="0" y="370" height="60" fontSize="13" width="130" display="annual cost to-date">bait-cost</monitor>
     <monitor x="1240" precision="17" y="10" height="60" fontSize="13" width="100" display="region (km2)">(count region-of-interest  * cell-dimension * cell-dimension) / 1000000</monitor>
     <button x="690" y="57" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="115">basic-model</button>
-    <switch x="620" y="561" height="40" on="true" variable="density" width="165" display="density"></switch>
-    <switch x="620" y="426" height="40" on="false" variable="age-structure" width="165" display="age-structure"></switch>
-    <switch x="620" y="651" height="40" on="false" variable="family-density" width="165" display="family-density"></switch>
-    <switch x="620" y="741" height="40" on="false" variable="popn-structure" width="165" display="popn-structure"></switch>
-    <switch x="620" y="606" height="40" on="false" variable="dispersal-distances" width="165" display="dispersal-distances"></switch>
-    <switch x="620" y="696" height="40" on="false" variable="foxes-on-transect" width="165" display="foxes-on-transect"></switch>
-    <switch x="620" y="786" height="40" on="false" variable="range-size" width="165" display="range-size"></switch>
-    <switch x="620" y="516" height="40" on="false" variable="count-neighbours" width="165" display="count-neighbours"></switch>
-    <switch x="620" y="471" height="40" on="true" variable="bait-consumption" width="165" display="bait-consumption"></switch>
     <button x="620" y="194" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="65" display="export">export-fox-density-map</button>
-    <switch x="190" y="387" height="40" on="true" variable="fox-mortality" width="205" display="fox-mortality"></switch>
     <slider x="190" step="0.5" y="115" max="8" width="205" display="initial-fox-density" height="50" min="0" direction="Horizontal" default="0.5" variable="initial-fox-density" units="/km2"></slider>
     <input x="190" multiline="false" y="302" height="60" variable="kernel-percent" type="reporter" width="205">[95]</input>
     <input x="190" multiline="false" y="237" height="60" variable="home-range-area" type="reporter" width="205">[2.14]</input>
@@ -402,41 +392,15 @@ profiler:reset         ;; clear the data</button>
     </chooser>
     <slider x="5" step="10" y="180" max="100" width="165" display="cell-dimension" height="50" min="20" direction="Horizontal" default="100.0" variable="cell-dimension" units="m"></slider>
     <slider x="5" step="5" y="302" max="12000" width="165" display="landscape-size" height="50" min="10" direction="Horizontal" default="400.0" variable="landscape-size" units="km2"></slider>
-    <slider x="190" step="0.01" y="432" max="1" width="205" display="less1y-survival" height="50" min="0" direction="Horizontal" default="0.39" variable="less1y-survival" units="propn."></slider>
-    <slider x="190" step="0.01" y="487" max="1" width="205" display="from1yto2y-survival" height="50" min="0" direction="Horizontal" default="0.65" variable="from1yto2y-survival" units="propn."></slider>
-    <slider x="190" step="0.01" y="542" max="1" width="205" display="from2yto3y-survival" height="50" min="0" direction="Horizontal" default="0.92" variable="from2yto3y-survival" units="propn."></slider>
-    <slider x="190" step="0.01" y="597" max="1" width="205" display="more3y-survival" height="50" min="0" direction="Horizontal" default="0.18" variable="more3y-survival" units="propn."></slider>
-    <slider x="190" step="1" y="674" max="52" width="205" display="cub-birth-season" height="50" min="1" direction="Horizontal" default="37.0" variable="cub-birth-season" units="week"></slider>
-    <slider x="190" step="0.01" y="784" max="1" width="205" display="propn-cubs-female" height="50" min="0" direction="Horizontal" default="0.5" variable="propn-cubs-female" units="propn."></slider>
-    <slider x="190" step="0.01" y="729" max="8" width="205" display="number-of-cubs" height="50" min="0" direction="Horizontal" default="3.2" variable="number-of-cubs"></slider>
-    <slider x="190" step="1" y="839" max="52" width="205" display="age-at-independence" height="50" min="0" direction="Horizontal" default="12.0" variable="age-at-independence" units="weeks"></slider>
-    <slider x="190" step="1" y="921" max="52" width="205" display="dispersal-season-begins" height="50" min="1" direction="Horizontal" default="9.0" variable="dispersal-season-begins" units="week"></slider>
-    <slider x="190" step="1" y="976" max="52" width="205" display="dispersal-season-ends" height="50" min="1" direction="Horizontal" default="21.0" variable="dispersal-season-ends" units="week"></slider>
-    <slider x="190" step="0.001" y="1031" max="0.999" width="205" display="female-dispersers" height="50" min="0" direction="Horizontal" default="0.7" variable="female-dispersers" units="propn."></slider>
-    <slider x="190" step="0.001" y="1086" max="0.999" width="205" display="male-dispersers" height="50" min="0" direction="Horizontal" default="0.999" variable="male-dispersers" units="propn."></slider>
     <slider x="5" step="10" y="359" max="6000" width="165" display="region-size" height="50" min="10" direction="Horizontal" default="200.0" variable="region-size" units="km2"></slider>
     <chooser x="190" y="172" height="60" variable="range-calculation" current="0" width="202" display="range-calculation">
       <choice type="string" value="1 kernel, 1 mean"></choice>
       <choice type="string" value="1 kernel, min and max"></choice>
       <choice type="string" value="multiple kernels, means"></choice>
     </chooser>
-    <slider x="405" step="0.05" y="115" max="1" width="205" display="Pr-die-if-exposed-100ha" height="50" min="0" direction="Horizontal" default="0.3" variable="Pr-die-if-exposed-100ha"></slider>
-    <chooser x="403" y="172" height="60" variable="bait-layout" current="3" width="205" display="bait-layout">
-      <choice type="string" value="none"></choice>
-      <choice type="string" value="grid"></choice>
-      <choice type="string" value="random-scatter"></choice>
-      <choice type="string" value="custom"></choice>
-    </chooser>
-    <input x="415" multiline="false" y="10" height="75" variable="output-file-path" type="string" width="195">outputs/test</input>
     <input x="5" multiline="false" y="10" height="75" variable="working-directory" type="string" width="395">C:/Users/hradskyb/OneDrive - The University of Melbourne/Documents\ABMs\foxnet</input>
-    <slider x="405" step="0.5" y="285" max="5" width="205" display="bait-density" height="50" min="0" direction="Horizontal" default="1.0" variable="bait-density" units="/km2"></slider>
-    <note x="190" y="901" backgroundDark="-11033397" fontSize="13" width="150" markdown="false" height="18" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">DISPERSAL
-</note>
-    <note x="5" y="90" backgroundDark="-1" fontSize="13" width="165" markdown="false" height="20" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1">LANDSCAPE SETUP</note>
-    <note x="405" y="90" backgroundDark="-1" fontSize="13" width="205" markdown="false" height="18" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1">BAITING PARAMETERS</note>
-    <note x="405" y="237" backgroundDark="0" fontSize="13" width="205" markdown="false" height="46" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">if bait-density is 'grid' or 'random-scatter', specify density:</note>
-    <input x="405" multiline="true" y="390" height="70" variable="bait-layout-shp" type="string" width="205">gis_layers/glenelg/mtclay_baits.shp</input>
-    <note x="405" y="888" backgroundDark="-11033397" fontSize="12" width="150" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MANAGMENT COSTS</note>
+    <note x="5" y="90" backgroundDark="-1" fontSize="13" width="165" markdown="false" height="20" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1184463">LANDSCAPE SETUP</note>
+    <note x="405" y="90" backgroundDark="-1184463" fontSize="13" width="205" markdown="false" height="18" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1184463">BAITING PARAMETERS</note>
     <note x="405" y="705" backgroundDark="0" fontSize="13" width="205" markdown="false" height="46" textColorDark="-1" textColorLight="-16777216" backgroundLight="0"><![CDATA[if bait-frequency is 'custom', specify years & weeks:]]></note>
     <note x="405" y="535" backgroundDark="0" fontSize="13" width="200" markdown="false" height="55" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">if bait-frequency isn't 'custom', specify when toxic baiting begins:</note>
     <input x="405" multiline="false" y="978" height="60" variable="price-per-bait" type="number" width="205">2.0</input>
@@ -449,17 +413,9 @@ profiler:reset         ;; clear the data</button>
     <input x="405" multiline="false" y="758" height="60" variable="custom-bait-years" type="string" width="205">[]</input>
     <slider x="405" step="1" y="648" max="52" width="205" display="commence-baiting-week" height="50" min="1" direction="Horizontal" default="13.0" variable="commence-baiting-week" units="week"></slider>
     <slider x="405" step="1" y="593" max="50" width="205" display="commence-baiting-year" height="50" min="1" direction="Horizontal" default="3.0" variable="commence-baiting-year" units="year"></slider>
-    <chooser x="405" y="470" height="60" variable="bait-frequency" current="2" width="205" display="bait-frequency">
-      <choice type="string" value="weekly*"></choice>
-      <choice type="string" value="fortnightly*"></choice>
-      <choice type="string" value="4-weeks"></choice>
-      <choice type="string" value="custom*"></choice>
-    </chooser>
-    <note x="405" y="342" backgroundDark="0" fontSize="13" width="200" markdown="false" height="45" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">if bait-density is 'custom', add shapefile:</note>
     <input x="5" multiline="true" y="445" height="75" variable="landscape-raster" type="string" width="165">gis_layers/glenelg/mtclay_landscape.asc</input>
     <note x="10" y="1569" backgroundDark="-11033397" fontSize="12" width="150" markdown="false" height="25" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">SURVEY TRANSECTS</note>
     <note x="10" y="1269" backgroundDark="-11033397" fontSize="12" width="150" markdown="false" height="25" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MOVEMENT BARRIERS</note>
-    <note x="10" y="834" backgroundDark="-11033397" fontSize="12" width="150" markdown="false" height="25" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MONITORING REGIONS</note>
     <input x="10" multiline="true" y="1674" height="80" variable="survey-transect2-shp" type="string" width="265"></input>
     <input x="10" multiline="true" y="1599" height="70" variable="survey-transect-shp" type="string" width="265">gis_layers/glenelg/mtclay_transect.shp</input>
     <input x="10" multiline="true" y="1299" height="65" variable="barrier-shp" type="string" width="260">gis_layers/glenelg/fence.shp</input>
@@ -478,10 +434,6 @@ profiler:reset         ;; clear the data</button>
     <input x="5" multiline="false" y="525" height="60" variable="uninhabitable-raster-value" type="number" width="165">2.0</input>
     <slider x="5" step="0.05" y="655" max="10" width="165" display="hab2:hab1" height="50" min="0" direction="Horizontal" default="3.0" variable="hab2:hab1" units="x"></slider>
     <note x="5" y="415" backgroundDark="-8275240" fontSize="13" width="165" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">IMPORT LANDSCAPE</note>
-    <note x="190" y="367" backgroundDark="-11033397" fontSize="13" width="205" markdown="false" height="18" textColorDark="-1" textColorLight="-1" backgroundLight="-8275240">SURVIVAL</note>
-    <note x="190" y="654" backgroundDark="-11033397" fontSize="13" width="205" markdown="false" height="18" textColorDark="-1" textColorLight="-16777216" backgroundLight="-11033397">REPRODUCTION</note>
-    <note x="620" y="360" backgroundDark="-11033397" fontSize="13" width="165" markdown="false" height="18" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MONITORING</note>
-    <switch x="620" y="381" height="40" on="true" variable="plot?" width="165" display="plot?"></switch>
     <button x="690" y="10" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="115">territory-demo</button>
     <button x="690" y="100" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="115">Glenelg-model</button>
     <plot x="1365" autoPlotX="true" yMax="3.0" autoPlotY="true" yAxis="number per km2" y="75" xMin="0.0" height="283" legend="true" xMax="10.0" yMin="0.0" width="510" xAxis="time step" display="fox density">
@@ -516,7 +468,7 @@ profiler:reset         ;; clear the data</button>
         <update></update>
       </pen>
     </plot>
-    <plot x="1365" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="proportion of baits" y="365" xMin="0.0" height="228" legend="true" xMax="10.0" yMin="0.0" width="445" xAxis="time step" display="bait take">
+    <plot x="1365" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="proportion of baits" y="365" xMin="0.0" height="229" legend="true" xMax="10.0" yMin="0.0" width="511" xAxis="time step" display="bait take">
       <setup></setup>
       <update></update>
       <pen interval="1.0" mode="0" display="bait-take 1" color="-5298144" legend="true">
@@ -540,38 +492,6 @@ profiler:reset         ;; clear the data</button>
         <update></update>
       </pen>
       <pen interval="1.0" mode="0" display="bait-take 6" color="-13840069" legend="true">
-        <setup></setup>
-        <update></update>
-      </pen>
-    </plot>
-    <plot x="1365" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="propn. foxes" y="600" xMin="0.0" height="217" legend="true" xMax="7.0" yMin="0.0" width="365" xAxis="group" display="population structure">
-      <setup></setup>
-      <update></update>
-      <pen interval="1.0" mode="1" display="cubs" color="-16777216" legend="true">
-        <setup></setup>
-        <update></update>
-      </pen>
-      <pen interval="1.0" mode="2" display="F breed" color="-2674135" legend="true">
-        <setup></setup>
-        <update></update>
-      </pen>
-      <pen interval="1.0" mode="2" display="F subord" color="-955883" legend="true">
-        <setup></setup>
-        <update></update>
-      </pen>
-      <pen interval="1.0" mode="2" display="F disperse" color="-1184463" legend="true">
-        <setup></setup>
-        <update></update>
-      </pen>
-      <pen interval="1.0" mode="2" display="M breed" color="-13345367" legend="true">
-        <setup></setup>
-        <update></update>
-      </pen>
-      <pen interval="1.0" mode="2" display="M subord" color="-11221820" legend="true">
-        <setup></setup>
-        <update></update>
-      </pen>
-      <pen interval="1.0" mode="2" display="M disperse" color="-13840069" legend="true">
         <setup></setup>
         <update></update>
       </pen>
@@ -628,8 +548,88 @@ profiler:reset         ;; clear the data</button>
         <update></update>
       </pen>
     </plot>
-    <note x="690" y="145" backgroundDark="0" fontSize="13" width="115" markdown="false" height="180" textColorDark="-1" textColorLight="-2674135" backgroundLight="0">IMPORTANT! For the Glenelg-model to work, you must set your working- directory to the location of the FoxNet folder e.g C:/Users/hradskyb/ foxnet</note>
-    <note x="190" y="90" backgroundDark="-1" fontSize="13" width="210" markdown="false" height="18" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1">FOX PARAMETERS</note>
+    <note x="190" y="90" backgroundDark="-1184463" fontSize="13" width="210" markdown="false" height="18" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1184463">FOX PARAMETERS</note>
+    <plot x="1365" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="propn. foxes" y="600" xMin="0.0" height="218" legend="true" xMax="7.0" yMin="0.0" width="511" xAxis="group" display="population structure">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="1" display="cubs" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="F breed" color="-2674135" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="F subord" color="-955883" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="F disperse" color="-1184463" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="M breed" color="-13345367" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="M subord" color="-11221820" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="M disperse" color="-13840069" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <note x="690" y="145" backgroundDark="0" fontSize="13" width="116" markdown="false" height="195" textColorDark="-1" textColorLight="-2674135" backgroundLight="0">IMPORTANT! For the Glenelg-model to work, you must set your working- directory to the location of the FoxNet folder e.g C:/Users/hradskyb/ foxnet</note>
+    <switch x="190" y="400" height="40" on="true" variable="fox-mortality" width="205" display="fox-mortality"></switch>
+    <note x="190" y="668" backgroundDark="-11033397" fontSize="13" width="206" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">REPRODUCTION</note>
+    <slider x="190" step="0.01" y="812" max="1" width="205" display="propn-cubs-female" height="50" min="0" direction="Horizontal" default="0.5" variable="propn-cubs-female" units="propn."></slider>
+    <slider x="190" step="0.01" y="758" max="8" width="205" display="number-of-cubs" height="50" min="0" direction="Horizontal" default="3.2" variable="number-of-cubs"></slider>
+    <slider x="190" step="1" y="868" max="52" width="205" display="age-at-independence" height="50" min="0" direction="Horizontal" default="12.0" variable="age-at-independence" units="weeks"></slider>
+    <slider x="190" step="1" y="952" max="52" width="205" display="dispersal-season-begins" height="50" min="1" direction="Horizontal" default="9.0" variable="dispersal-season-begins" units="week"></slider>
+    <slider x="190" step="0.001" y="1118" max="0.999" width="205" display="male-dispersers" height="50" min="0" direction="Horizontal" default="0.999" variable="male-dispersers" units="propn."></slider>
+    <slider x="190" step="0.001" y="1062" max="0.999" width="205" display="female-dispersers" height="50" min="0" direction="Horizontal" default="0.7" variable="female-dispersers" units="propn."></slider>
+    <slider x="190" step="1" y="1008" max="52" width="205" display="dispersal-season-ends" height="50" min="1" direction="Horizontal" default="21.0" variable="dispersal-season-ends" units="week"></slider>
+    <slider x="190" step="1" y="702" max="52" width="205" display="cub-birth-season" height="50" min="1" direction="Horizontal" default="37.0" variable="cub-birth-season" units="week"></slider>
+    <slider x="190" step="0.01" y="610" max="1" width="205" display="more3y-survival" height="50" min="0" direction="Horizontal" default="0.18" variable="more3y-survival" units="propn."></slider>
+    <slider x="190" step="0.01" y="556" max="1" width="205" display="from2yto3y-survival" height="50" min="0" direction="Horizontal" default="0.92" variable="from2yto3y-survival" units="propn."></slider>
+    <slider x="190" step="0.01" y="501" max="1" width="205" display="from1yto2y-survival" height="50" min="0" direction="Horizontal" default="0.65" variable="from1yto2y-survival" units="propn."></slider>
+    <slider x="190" step="0.01" y="446" max="1" width="205" display="less1y-survival" height="50" min="0" direction="Horizontal" default="0.39" variable="less1y-survival" units="propn."></slider>
+    <note x="190" y="367" backgroundDark="-11033397" fontSize="13" width="206" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">SURVIVAL</note>
+    <switch x="620" y="390" height="40" on="true" variable="plot?" width="165" display="plot?"></switch>
+    <switch x="620" y="481" height="40" on="true" variable="bait-consumption" width="165" display="bait-consumption"></switch>
+    <switch x="620" y="526" height="40" on="false" variable="count-neighbours" width="165" display="count-neighbours"></switch>
+    <switch x="620" y="796" height="40" on="false" variable="range-size" width="165" display="range-size"></switch>
+    <switch x="620" y="706" height="40" on="false" variable="foxes-on-transect" width="165" display="foxes-on-transect"></switch>
+    <switch x="620" y="616" height="40" on="false" variable="dispersal-distances" width="165" display="dispersal-distances"></switch>
+    <switch x="620" y="750" height="40" on="false" variable="popn-structure" width="165" display="popn-structure"></switch>
+    <switch x="620" y="660" height="40" on="false" variable="family-density" width="165" display="family-density"></switch>
+    <switch x="620" y="436" height="40" on="false" variable="age-structure" width="165" display="age-structure"></switch>
+    <switch x="620" y="570" height="40" on="true" variable="density" width="165" display="density"></switch>
+    <note x="620" y="360" backgroundDark="-11033397" fontSize="13" width="166" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MONITORING</note>
+    <slider x="405" step="0.05" y="115" max="1" width="205" display="Pr-die-if-exposed-100ha" height="50" min="0" direction="Horizontal" default="0.3" variable="Pr-die-if-exposed-100ha"></slider>
+    <input x="405" multiline="false" y="10" height="75" variable="output-file-path" type="string" width="195">outputs/test</input>
+    <chooser x="403" y="172" height="60" variable="bait-layout" current="3" width="205" display="bait-layout">
+      <choice type="string" value="none"></choice>
+      <choice type="string" value="grid"></choice>
+      <choice type="string" value="random-scatter"></choice>
+      <choice type="string" value="custom"></choice>
+    </chooser>
+    <slider x="405" step="0.5" y="285" max="5" width="205" display="bait-density" height="50" min="0" direction="Horizontal" default="1.0" variable="bait-density" units="/km2"></slider>
+    <note x="405" y="342" backgroundDark="0" fontSize="13" width="200" markdown="false" height="45" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">if bait-density is 'custom', add shapefile:</note>
+    <input x="405" multiline="true" y="390" height="70" variable="bait-layout-shp" type="string" width="205">gis_layers/glenelg/mtclay_baits.shp</input>
+    <chooser x="405" y="470" height="60" variable="bait-frequency" current="2" width="205" display="bait-frequency">
+      <choice type="string" value="weekly*"></choice>
+      <choice type="string" value="fortnightly*"></choice>
+      <choice type="string" value="4-weeks"></choice>
+      <choice type="string" value="custom*"></choice>
+    </chooser>
+    <note x="405" y="235" backgroundDark="0" fontSize="13" width="231" markdown="false" height="48" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">if bait-density is 'grid' or 'random-scatter', specify density:</note>
+    <note x="405" y="885" backgroundDark="-11033397" fontSize="12" width="210" markdown="false" height="28" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MANAGMENT COSTS</note>
+    <note x="190" y="922" backgroundDark="-11033397" fontSize="13" width="210" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">DISPERSAL
+</note>
+    <note x="10" y="834" backgroundDark="-11033397" fontSize="12" width="165" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MONITORING REGIONS</note>
   </widgets>
   <info>## WHAT IS IT?
 

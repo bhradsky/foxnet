@@ -1,13 +1,9 @@
 ---
-title: "FoxNet User Guide V2.0.0"
+title: "FoxNet User Guide V2.1.0"
 author: "Dr Bronwyn Hradsky, Quantitative and Applied Ecology, University of Melbourne"
 date: "Last compiled on `r format(Sys.time(), '%B %d, %Y')`"
 header-includes:
   - \usepackage{float}
-  # - \usepackage{titling}
-  # - \pretitle{\begin{center}
-  #   \includegraphics[width=7in,height=4in]{figures/density_averaged_smooth15.png}\LARGE\\}
-  # - \posttitle{\end{center}}
   - \floatplacement{figure}{H} 
   - \floatplacement{table}{H} 
 output:
@@ -24,7 +20,7 @@ output:
     toc: yes
     toc_depth: '2'
 vignette: |
-  %\VignetteIndexEntry{FoxNet User Guide V2.0} %\VignetteEngine{knitr::rmarkdown} %\VignetteEncoding{UTF-8}
+  %\VignetteIndexEntry{FoxNet User Guide V2.1} %\VignetteEngine{knitr::rmarkdown} %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include = FALSE}
@@ -35,10 +31,36 @@ knitr::opts_chunk$set(
 library(knitr)
 library(kableExtra)
 library(png)
-setwd("C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet_github/user_guide")
+setwd("C:/Users/hradskyb/OneDrive - The University of Melbourne/Documents/ABMs/foxnet/user_guide")
 ```
 
 \pagebreak
+
+
+This project is licensed under the GNU General Public License v3.0 - see the LICENSE.md file for details.
+
+### To cite this User Guide {-}
+Hradsky B, Kelly L, Robley A, Wintle B (2019) FoxNet: an individual-based modelling framework to support red fox management. *Journal of Applied Ecology* 56: 1460–1470. https://doi.org/10.1111/1365-2664.13374.
+
+### Software source {-}
+
+Data available via Zenodo http://doi.org/10.5281/zenodo.2572045 (Hradsky et al. 2019b).  A current version of FoxNet and the User Guide is also maintained at this location. 
+
+### Please get in touch{-}
+If you are using FoxNet for your project, need help customising the scripts or have feedback on how it could be better, I'd love to hear from you.  
+
+Understanding where and how FoxNet is used helps me improve it, and provides my funders and employers with evidence that I'm doing something useful!
+
+Email <hradskyb@unimelb.edu.au>
+
+
+### The development of FoxNet was funded by the {-}
+- Australian Government's National Environmental Science Program through the Threatened Species Recovery Hub
+- Victorian Government (Department of Environment, Land, Water and Planning)
+- Parks Victoria
+- Australian Research Council Linkage Project LP170101134 
+- Australian Research Council Early Career Industry Fellowship IE230100140
+
 
 ### Notation {-}
 
@@ -52,28 +74,6 @@ The names of *agent-sets* are *italicised*.  An *agent-set* is a group of the sa
 
 
    
-   
-\vspace*{\fill}
-
-This project is licensed under the GNU General Public License v3.0 - see the LICENSE.md file for details.
-
-### To cite this User Guide {-}
-Hradsky B, Kelly L, Robley A, Wintle B (2019) FoxNet: an individual-based modelling framework to support red fox management *Journal of Applied Ecology*.
-
-### Software source {-}
-
-Data available via Zenodo http://doi.org/10.5281/zenodo.2572045 (Hradsky et al. 2019b).  A current version of FoxNet and the User Guide is also maintained at this location. 
-
-### For further information or help with customising model code{-}
-Email <hradskyb@unimelb.edu.au> or <bhradsky@gmail.com>  
-
-### The development of FoxNet was funded by the {-}
-- Australian Government's National Environmental Science Program through the Threatened Species Recovery Hub
-- Victorian Government (Department of Environment, Land, Water and Planning)
-- Parks Victoria
-- Australian Research Council Linkage Project 170101134
-
-
 
 \pagebreak
 
@@ -301,9 +301,11 @@ This calculates the model ouputs and plots them if applicable. See the **[update
 
 ## Installing NetLogo and opening FoxNet
 
-FoxNet V 1.0 was built in NetLogo (Wilensky 1999) version 6.0.2 and used the R package `rnetlogo` to run model experiments.
+FoxNet V 2.1 was updated for NetLogo 7.0.4. It includes an optional  Ansible deployment for a FoxNet modelling server, providing researchers a reproducible Linux environment for large experiments.
 
 FoxNet V 2.0 was updated for NetLogo 6.2.2 and includes an example of how to run experiments using the R package `nlrx`.
+
+FoxNet V 1.0 was built in NetLogo (Wilensky 1999) version 6.0.2 and used the R package `rnetlogo` to run model experiments.
 
 NetLogo is an open-source modelling environment, downloadable from <https://ccl.northwestern.edu/netlogo/>. FoxNet is saved in within the FoxNet folder: `FoxNet_model / FoxNet.nlogo`.  You can open it from within NetLogo or by double-clicking the file name.
 
@@ -312,9 +314,9 @@ For an introduction to using NetLogo see <https://ccl.northwestern.edu/netlogo/d
 ## The user interface
 When you first open FoxNet, you should see the graphic user interface.  The interface has four key sections:  
 
-1.	*Inputs* (green) - these boxes and sliders allow you to set model parameters and customise FoxNet to your scenario.  
+1.	*Inputs* (pale blue) - these boxes and sliders allow you to set model parameters and customise FoxNet to your scenario.  
 
-2.	*Buttons* (mauve) - these are used to control FoxNet:  
+2.	*Buttons* (bright blue) - these are used to control FoxNet:  
 
 + **setup** will parameterise FoxNet with whatever settings you have chosen in the inputs.
 
@@ -332,11 +334,11 @@ When you first open FoxNet, you should see the graphic user interface.  The inte
 
 3.	*World-view* (large black square) - this depicts some aspects of the model so that you can watch what is happening as you run FoxNet.  
 
-4.	*Outputs* (beige boxes and plots) - these enable you to track key model outputs.
+4.	*Outputs* (grey boxes and plots) - these enable you to track key model outputs.
 
 ```{r, echo = FALSE, fig.show='hold', out.width = "100%"}
 
-include_graphics("figures/FoxNet_interface.png")
+include_graphics("figures/FoxNet_interface2.png")
 
 ```
 
@@ -348,7 +350,7 @@ Under the Settings button, you can adjust the number of pixels per cell in the w
 
 ```{r, echo = FALSE, fig.show='hold', out.width = "100%"}
 
-include_graphics("figures/FoxNet_topscreen.png")
+include_graphics("figures/FoxNet_topscreen2.png")
 
 ```
 
@@ -359,7 +361,7 @@ At the bottom of the screen is the command center where you can issue direct ins
 
 ```{r, echo = FALSE, fig.show='hold', out.width = "100%"}
 
-include_graphics("figures/FoxNet_bottomscreen.png")
+include_graphics("figures/FoxNet_bottomscreen2.png")
 
 ```
 
@@ -372,7 +374,7 @@ The underlying model code can be viewed by clicking across to the Code tab.  Sub
 
 FoxNet comes with a build-in demonstration of several key processes, including territory formation, fox responses to changes in habitat productivity, mate-seeking and reproduction.
 
-Click on **territory-demo** (mauve button).  A description of what is happening will appear in the Command Center bar at the bottom of the screen.  You can expand this bar if you want to see more than one line of writing at once.
+Click on **territory-demo** (bright blue button).  A description of what is happening will appear in the Command Center bar at the bottom of the screen.  You can expand this bar if you want to see more than one line of writing at once.
 
 > TIP: To stop the demonstration (or any FoxNet model) part-way through, click Tools > Halt.
 
@@ -386,7 +388,7 @@ Click on **territory-demo** (mauve button).  A description of what is happening 
 Let's start by building a simple landscape. Using the Interface tab, either:  
 
 - Set the following inputs manually by moving the sliders and entering the values, and then click **setup**, OR  
-- Click the mauve **basic-model** button (which will automatically set up the model with the same input parameters)
+- Click the bright blue **basic-model** button (which will automatically set up the model with the same input parameters)
 
 
 ```{r, echo=FALSE, results='asis'}
@@ -539,7 +541,7 @@ For example, the following will deploy baits in weeks 6, 19, 31 and 45 each year
 
 
 ```{r, echo=FALSE, results='asis'}
-inputs.baiting.table2 <- read.csv("tables/inputs_baiting_customweeks.csv")
+inputs.baiting.table2 <- read.csv("tables/inputs_baiting_customweeks.csv", fileEncoding = "Windows-1252")
 
 
 kableExtra::kable(inputs.baiting.table2) %>%
@@ -632,7 +634,7 @@ Then adjust the following parameters and click "setup":
 
 
 ```{r, echo=FALSE, results='asis'}
-inputs.glenelg.table <- read.csv("tables/inputs_glenelg.csv")
+inputs.glenelg.table <- read.csv("tables/inputs_glenelg.csv", fileEncoding = "Windows-1252")
 
 
 kableExtra::kable(inputs.glenelg.table) %>%
@@ -674,7 +676,7 @@ Specify the following parameters, then click **setup** again.
 
 
 ```{r, echo=FALSE, results='asis'}
-inputs.glenelg.table <- read.csv("tables/inputs_glenelg_foxes.csv")
+inputs.glenelg.table <- read.csv("tables/inputs_glenelg_foxes.csv", fileEncoding = "Windows-1252")
 
 
 kableExtra::kable(inputs.glenelg.table) %>%
@@ -1345,7 +1347,7 @@ An initial number of *foxes* are created at the specified density, with `ages` r
 ## Customisable model parameters
 
 ```{r, echo=FALSE, results='asis'}
-parameter.table <- read.csv("tables/customisable_parameters.csv")
+parameter.table <- read.csv("tables/customisable_parameters.csv", fileEncoding = "Windows-1252")
 
 kableExtra::kable(parameter.table, longtable = TRUE) %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = T, 
