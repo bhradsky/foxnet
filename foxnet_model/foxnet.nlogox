@@ -1,0 +1,3858 @@
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.4" snapToGrid="true">
+  <code><![CDATA[; ## FOX NET MODEL V1.1
+; ## Update includes a permeability routine for foxes to check if they can cross barriers within the landscape (e.g rivers, highways etc).
+; ## Permeability can be set to zero, in which case all foxes attempting to cross will be denied, or else the proportion of foxes which are able
+; ## to successfully cross the barrier is set by the modeller
+; ## BRONWYN HRADSKY
+; ## UNIVERSITY OF MELBOURNE
+; ## updated 2020/10/22 by Lachlan Francis (DELWP) to include permeability routine.
+; ## last updated 2022/05/04 by Bronwyn Hradsky
+
+
+;##################################################################
+;################# MODEL COMPONENTS ###############################
+;##################################################################
+
+__includes["setup_routines.nls" "fox_birthdeath_routines.nls" "fox_territory_routines.nls" "monitoring_routines.nls" "bait_routines.nls" "demo_routines.nls" "permeability_routine.nls"]
+
+extensions [profiler gis]
+
+breed [foxes fox]
+breed [fox-families fox-family]
+breed [vacancies vacant ]
+breed [bait-stations bait-station]
+breed [barrier-testers barrier-tester]
+
+globals
+[
+; SCENARIO-RELATED PARAMETERS
+  year
+  week-of-year
+  kms-to-cells
+  km2-to-cells
+  cells-to-km2
+  available-landscape
+  available-landscape-size
+  landscape-data
+
+  region-of-interest-data
+  region-of-interest
+  region-of-interest-size
+
+  region-of-interest2-data
+  region-of-interest2
+  region-of-interest2-size
+
+  region-of-interest3-data
+  region-of-interest3
+  region-of-interest3-size
+
+  region-of-interest4-data
+  region-of-interest4
+  region-of-interest4-size
+
+  region-of-interest5-data
+  region-of-interest5
+  region-of-interest5-size
+
+  region-of-interest6-data
+  region-of-interest6
+  region-of-interest6-size
+
+  baitsite-data
+  baits-are-toxic
+
+  survey-line
+  my-survey-transect
+  foxes-overlapping-transect
+
+  survey-line2
+  my-survey-transect2
+  foxes-overlapping-transect2
+
+  families-with-alpha-vacancy
+
+  ; BARRIER GLOBALS
+  barrier  ; this is a barrier, a GIS input
+  barrier-2  ; this is a second barrier, a GIS input
+  barrier-main  ; patch-set of the cells under the barrier.  These cells are set as uninhabitable to stop territory creep across barrier
+  barrier-exists  ; boolean value set in setup if a barrier exists.  becomes a true/false test in dispersal routines.
+  barrier-2-exists    ; boolean value set in setup if a barrier exists.  becomes a true/false test in dispersal routines.
+  barrier-xy-from  ; the patch where the fox dispersing is leaving from
+  barrier-xy-to  ; the patch where the fox dispersing is trying to go to
+  barrier-link  ; set each test, its the link between the from patch and the to patch to test.
+  barrier-can-cross  ; boolean.  set when there is a fox trying to cross the barrier
+  barrier-not-crossing  ; boolean.  set when there is a fox trying to cross the barrier that is within a dispersal distance from the barrier, but the dispersal location is not across the barrier
+
+; FOX-RELATED PARAMETERS
+  real-fox-hr
+
+  fox-hr-percentiles
+  fox-hr-areas
+
+  home-range-100perc
+
+  adult-fox-metabolic-min-daily-food
+  min-productivity-for-metabolic-rate; territory fails if it doesn't provide this food
+  adult-fox-daily-food
+  adult-fox-timestep-food; cells are added to a territory until it reaches this amount
+
+  mean-productivity-intercept
+  mean-productivity-decay
+
+  territory-perception-radius
+  dispersal-duration
+  maximum-territory-update-area
+
+  potential-home-bases
+  poison
+  Pr-death-disperser-scaled
+
+
+; MONITORING GLOBALS
+  my-seed
+  number-of-neighbours; the number of neighbouring territories surround a fox territory
+  territory-size; the number of cells in a fox's territory
+
+  bait-cost
+  count-baits-laid
+  bait-take
+  bait-take2
+  bait-take3
+  bait-take4
+  bait-take5
+  bait-take6
+
+  foxes-in-region-of-interest
+  fox-family-density
+  total-fox-density
+  alpha-fox-density
+  cub-fox-density
+  subordinate-fox-density
+  disperser-fox-density
+  all-fox-but-cub-density
+
+  fox-family-density2
+  total-fox-density2
+  alpha-fox-density2
+  cub-fox-density2
+  subordinate-fox-density2
+  disperser-fox-density2
+  all-fox-but-cub-density2
+
+  fox-family-density3
+  total-fox-density3
+  alpha-fox-density3
+  cub-fox-density3
+  subordinate-fox-density3
+  disperser-fox-density3
+  all-fox-but-cub-density3
+
+  fox-family-density4
+  total-fox-density4
+  alpha-fox-density4
+  cub-fox-density4
+  subordinate-fox-density4
+  disperser-fox-density4
+  all-fox-but-cub-density4
+
+  fox-family-density5
+  total-fox-density5
+  alpha-fox-density5
+  cub-fox-density5
+  subordinate-fox-density5
+  disperser-fox-density5
+  all-fox-but-cub-density5
+
+  fox-family-density6
+  total-fox-density6
+  alpha-fox-density6
+  cub-fox-density6
+  subordinate-fox-density6
+  disperser-fox-density6
+  all-fox-but-cub-density6
+
+  density-map
+
+  home-range-sizes
+
+  no-fox-families
+  no-foxes
+  no-cub-foxes
+  no-breeding-females
+  no-suboordinate-females
+  no-disperser-females
+  no-alpha-males
+  no-suboordinate-males
+  no-disperser-males
+
+  max-all-female-dispersal-dist
+  female-dispersal-dist
+  mean-no-sub-female-dispersal-dist
+  max-all-male-dispersal-dist
+  male-dispersal-dist
+  mean-no-sub-male-dispersal-dist
+
+  foxes.less1
+  foxes.1.2
+  foxes.2.3
+  foxes.3.4
+  foxes.4.5
+  foxes.5.6
+  foxes.6.7
+  foxes.more7
+
+ ]
+
+patches-own
+[
+  habitat-type
+  available-to-foxes
+
+  part-of-region-of-interest
+  part-of-region-of-interest2
+  part-of-region-of-interest3
+  part-of-region-of-interest4
+  part-of-region-of-interest5
+  part-of-region-of-interest6
+
+  true-color
+  true-productivity
+  current-productivity
+
+  fox-family-owner
+  cell-relative-productivity
+  cell-relative-use
+  cell-fox-density
+  cell-fox-density-no-cubs
+  checked-already
+
+ ]
+
+foxes-own
+[ age
+  sex
+  status
+  natal-id
+  natal-cell
+  family-id
+  my-dispersal-distance
+  distance-from-natal
+  my-dispersal-duration; number of time-steps it took the fox to find a new territory
+  failed-territory-id
+  ;collared
+]
+
+fox-families-own
+[
+  family-members
+  my-territory
+  territory-productivity
+  vacancy-score
+]
+
+bait-stations-own
+[
+  bait-present
+  Pr-death-bait-scaled
+
+]
+barrier-testers-own
+[
+  link-id  ; 'a' or 'b' for each end of the permeability test link
+]
+
+vacancies-own
+[
+  relative-productivity
+]
+
+
+;##################################################################
+;################# THE MAIN ROUTINES ##############################
+;##################################################################
+
+to setup ; all these routines can be found in 'setup_routines.nls'
+
+  clear-all
+
+  set my-seed new-seed
+  random-seed my-seed ; you can use this to control randomness -  the program always will do the same thing if you use the same seed value
+
+  set-current-directory working-directory; specify the folder where FoxNet is stored
+
+  check-for-errors; check that input parameters are logical
+
+  calculate-conversion-factors; calculate factors for converting between kms and cell-units
+
+  set-fox-parameters; set constant parameters relating to foxes and derive others
+
+  create-world; create world of appropriate size
+
+  identify-region-of-interest; identify part of world where you want to monitor fox and prey populations
+
+  set-landscape-productivity ; calculate distribution of productivity values across landscape from average fox home range size
+
+  if bait-layout != "none" [set-up-bait-stations]; set up sites for poison baiting (if applicable)
+
+  set-up-survey-transect; set up linear survey transect (if applicable)
+
+  ask patches [set pcolor true-color]; so that you can check landscape configuration is correct
+
+  set-up-foxes; set up fox population
+
+  update-monitors; update monitors for parameters of interest
+
+  reset-ticks
+
+end
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+to go
+  set year floor (ticks * weeks-per-timestep / 52) + 1; Model commences in 'year 1'
+  set week-of-year (ticks * weeks-per-timestep + 1) MOD 52; Model commences in 'week 1'
+  if week-of-year = 0 [set week-of-year 52]; prevents model showing 'week 0' for last week of year, when 'weeks-per-timestep' is 1
+
+ if initial-fox-density > 0
+
+ [
+   update-fox-age-and-status; see 'fox_birthdeath_routines.nls'. Foxes get older each tick. Cubs that have reached the 'age-of-independence' become subordinates. If it's dispersal season, a proportion of subordinate foxes become dispersers
+
+   fox-natal-succession; see 'fox_birthdeath_routines.nls'. Foxes that are subordinates become alphas of the same family if the appropriate parent is missing
+
+   fox-families-check-territories; see 'fox_territory_routines'. Fox-families check if there is any new/better territory they can acquire
+
+   if bait-layout != "none" [bait-if-applicable] ; see 'bait_routines'. Baits are laid at bait-stations if it's the correct timestep
+
+   if week-of-year = (cub-birth-season - 8); i.e. mating season
+   [
+     lone-alphas-disperse; alpha foxes that lack a mate, give up on their territory and become a "disperser"
+   ]
+
+   foxes-disperse; see 'fox_territory_routines'. Dispersers try to join a family.  If not successful, they try to found an new territory
+
+   if week-of-year = cub-birth-season
+   [
+     fox-families-breed; see 'fox_birthdeath_routines.nls'. Breeding happens annually
+   ]
+
+   foxes-die; see 'fox_birthdeath_routines.nls'.  This is the background rate, purely based on age.
+
+   remove-defunct-fox-families; ; see 'fox_birthdeath_routines.nls'. fox families with no adult members are removed and cubs die
+
+ ]
+
+ ; if year = 1 and week-of-year = 1 [export-fox-density-map]
+
+ update-monitors; see 'monitoring_routines'
+
+ remove-all-baits ; see 'bait_routines'
+
+ tick
+
+ if initial-fox-density > 0 and count foxes = 0 [type "all foxes extinct at " type "year " type year type " week " print week-of-year stop] ; stop model if all foxes are dead
+
+end
+
+
+]]></code>
+  <widgets>
+    <view x="810" wrappingAllowedX="false" y="75" frameRate="30.0" minPycor="0" height="418" showTickCounter="true" patchSize="0.3" fontSize="10" wrappingAllowedY="false" width="547" tickCounterLabel="ticks" maxPycor="690" updateMode="0" maxPxcor="905" minPxcor="0"></view>
+    <button x="620" y="10" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="63">setup</button>
+    <button x="620" y="57" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="63">go</button>
+    <button x="620" y="102" height="40" disableUntilTicks="false" forever="true" kind="Observer" width="63">go</button>
+    <button x="620" y="147" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="64" display="profiler">setup                  ;; set up the model
+profiler:start         ;; start profiling
+;repeat 10 [setup]
+repeat 104 [go]       ;; run something you want to measure
+profiler:stop          ;; stop profiling
+print profiler:report  ;; view the results
+profiler:reset         ;; clear the data</button>
+    <monitor x="1125" precision="2" y="10" height="60" fontSize="13" width="110" display="landscape (km2)">available-landscape-size</monitor>
+    <monitor x="810" precision="0" y="10" height="60" fontSize="13" width="100" display="random seed">my-seed</monitor>
+    <monitor x="915" precision="1" y="10" height="60" fontSize="13" width="100">year</monitor>
+    <monitor x="1020" precision="0" y="10" height="60" fontSize="13" width="100" display="week">week-of-year</monitor>
+    <monitor x="1605" precision="0" y="370" height="60" fontSize="13" width="130" display="annual cost to-date">bait-cost</monitor>
+    <monitor x="1240" precision="17" y="10" height="60" fontSize="13" width="100" display="region (km2)">(count region-of-interest  * cell-dimension * cell-dimension) / 1000000</monitor>
+    <button x="690" y="57" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="115">basic-model</button>
+    <switch x="620" y="561" height="40" on="true" variable="density" width="165" display="density"></switch>
+    <switch x="620" y="426" height="40" on="false" variable="age-structure" width="165" display="age-structure"></switch>
+    <switch x="620" y="651" height="40" on="false" variable="family-density" width="165" display="family-density"></switch>
+    <switch x="620" y="741" height="40" on="false" variable="popn-structure" width="165" display="popn-structure"></switch>
+    <switch x="620" y="606" height="40" on="false" variable="dispersal-distances" width="165" display="dispersal-distances"></switch>
+    <switch x="620" y="696" height="40" on="false" variable="foxes-on-transect" width="165" display="foxes-on-transect"></switch>
+    <switch x="620" y="786" height="40" on="false" variable="range-size" width="165" display="range-size"></switch>
+    <switch x="620" y="516" height="40" on="false" variable="count-neighbours" width="165" display="count-neighbours"></switch>
+    <switch x="620" y="471" height="40" on="true" variable="bait-consumption" width="165" display="bait-consumption"></switch>
+    <button x="620" y="194" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="65" display="export">export-fox-density-map</button>
+    <switch x="190" y="387" height="40" on="true" variable="fox-mortality" width="205" display="fox-mortality"></switch>
+    <slider x="190" step="0.5" y="115" max="8" width="205" display="initial-fox-density" height="50" min="0" direction="Horizontal" default="0.5" variable="initial-fox-density" units="/km2"></slider>
+    <input x="190" multiline="false" y="302" height="60" variable="kernel-percent" type="reporter" width="205">[95]</input>
+    <input x="190" multiline="false" y="237" height="60" variable="home-range-area" type="reporter" width="205">[2.14]</input>
+    <chooser x="5" y="115" height="60" variable="weeks-per-timestep" current="2" width="165" display="weeks-per-timestep">
+      <choice type="double" value="1.0"></choice>
+      <choice type="double" value="2.0"></choice>
+      <choice type="double" value="4.0"></choice>
+    </chooser>
+    <chooser x="5" y="237" height="60" variable="landscape-source" current="1" width="165" display="landscape-source">
+      <choice type="string" value="generate"></choice>
+      <choice type="string" value="import raster"></choice>
+    </chooser>
+    <slider x="5" step="10" y="180" max="100" width="165" display="cell-dimension" height="50" min="20" direction="Horizontal" default="100.0" variable="cell-dimension" units="m"></slider>
+    <slider x="5" step="5" y="302" max="12000" width="165" display="landscape-size" height="50" min="10" direction="Horizontal" default="400.0" variable="landscape-size" units="km2"></slider>
+    <slider x="190" step="0.01" y="432" max="1" width="205" display="less1y-survival" height="50" min="0" direction="Horizontal" default="0.39" variable="less1y-survival" units="propn."></slider>
+    <slider x="190" step="0.01" y="487" max="1" width="205" display="from1yto2y-survival" height="50" min="0" direction="Horizontal" default="0.65" variable="from1yto2y-survival" units="propn."></slider>
+    <slider x="190" step="0.01" y="542" max="1" width="205" display="from2yto3y-survival" height="50" min="0" direction="Horizontal" default="0.92" variable="from2yto3y-survival" units="propn."></slider>
+    <slider x="190" step="0.01" y="597" max="1" width="205" display="more3y-survival" height="50" min="0" direction="Horizontal" default="0.18" variable="more3y-survival" units="propn."></slider>
+    <slider x="190" step="1" y="674" max="52" width="205" display="cub-birth-season" height="50" min="1" direction="Horizontal" default="37.0" variable="cub-birth-season" units="week"></slider>
+    <slider x="190" step="0.01" y="784" max="1" width="205" display="propn-cubs-female" height="50" min="0" direction="Horizontal" default="0.5" variable="propn-cubs-female" units="propn."></slider>
+    <slider x="190" step="0.01" y="729" max="8" width="205" display="number-of-cubs" height="50" min="0" direction="Horizontal" default="3.2" variable="number-of-cubs"></slider>
+    <slider x="190" step="1" y="839" max="52" width="205" display="age-at-independence" height="50" min="0" direction="Horizontal" default="12.0" variable="age-at-independence" units="weeks"></slider>
+    <slider x="190" step="1" y="921" max="52" width="205" display="dispersal-season-begins" height="50" min="1" direction="Horizontal" default="9.0" variable="dispersal-season-begins" units="week"></slider>
+    <slider x="190" step="1" y="976" max="52" width="205" display="dispersal-season-ends" height="50" min="1" direction="Horizontal" default="21.0" variable="dispersal-season-ends" units="week"></slider>
+    <slider x="190" step="0.001" y="1031" max="0.999" width="205" display="female-dispersers" height="50" min="0" direction="Horizontal" default="0.7" variable="female-dispersers" units="propn."></slider>
+    <slider x="190" step="0.001" y="1086" max="0.999" width="205" display="male-dispersers" height="50" min="0" direction="Horizontal" default="0.999" variable="male-dispersers" units="propn."></slider>
+    <slider x="5" step="10" y="359" max="6000" width="165" display="region-size" height="50" min="10" direction="Horizontal" default="200.0" variable="region-size" units="km2"></slider>
+    <chooser x="190" y="172" height="60" variable="range-calculation" current="0" width="202" display="range-calculation">
+      <choice type="string" value="1 kernel, 1 mean"></choice>
+      <choice type="string" value="1 kernel, min and max"></choice>
+      <choice type="string" value="multiple kernels, means"></choice>
+    </chooser>
+    <slider x="405" step="0.05" y="115" max="1" width="205" display="Pr-die-if-exposed-100ha" height="50" min="0" direction="Horizontal" default="0.3" variable="Pr-die-if-exposed-100ha"></slider>
+    <chooser x="403" y="172" height="60" variable="bait-layout" current="3" width="205" display="bait-layout">
+      <choice type="string" value="none"></choice>
+      <choice type="string" value="grid"></choice>
+      <choice type="string" value="random-scatter"></choice>
+      <choice type="string" value="custom"></choice>
+    </chooser>
+    <input x="415" multiline="false" y="10" height="75" variable="output-file-path" type="string" width="195">outputs/test</input>
+    <input x="5" multiline="false" y="10" height="75" variable="working-directory" type="string" width="395">C:/Users/hradskyb/OneDrive - The University of Melbourne/Documents\ABMs\foxnet</input>
+    <slider x="405" step="0.5" y="285" max="5" width="205" display="bait-density" height="50" min="0" direction="Horizontal" default="1.0" variable="bait-density" units="/km2"></slider>
+    <note x="190" y="901" backgroundDark="-11033397" fontSize="13" width="150" markdown="false" height="18" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">DISPERSAL
+</note>
+    <note x="5" y="90" backgroundDark="-1" fontSize="13" width="165" markdown="false" height="20" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1">LANDSCAPE SETUP</note>
+    <note x="405" y="90" backgroundDark="-1" fontSize="13" width="205" markdown="false" height="18" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1">BAITING PARAMETERS</note>
+    <note x="405" y="237" backgroundDark="0" fontSize="13" width="205" markdown="false" height="46" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">if bait-density is 'grid' or 'random-scatter', specify density:</note>
+    <input x="405" multiline="true" y="390" height="70" variable="bait-layout-shp" type="string" width="205">gis_layers/glenelg/mtclay_baits.shp</input>
+    <note x="405" y="888" backgroundDark="-11033397" fontSize="12" width="150" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MANAGMENT COSTS</note>
+    <note x="405" y="705" backgroundDark="0" fontSize="13" width="205" markdown="false" height="46" textColorDark="-1" textColorLight="-16777216" backgroundLight="0"><![CDATA[if bait-frequency is 'custom', specify years & weeks:]]></note>
+    <note x="405" y="535" backgroundDark="0" fontSize="13" width="200" markdown="false" height="55" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">if bait-frequency isn't 'custom', specify when toxic baiting begins:</note>
+    <input x="405" multiline="false" y="978" height="60" variable="price-per-bait" type="number" width="205">2.0</input>
+    <input x="405" multiline="false" y="1043" height="60" variable="person-days-per-baiting-round" type="number" width="205">3.0</input>
+    <input x="405" multiline="false" y="1173" height="60" variable="km-per-baiting-round" type="number" width="205">420.0</input>
+    <input x="405" multiline="false" y="1238" height="60" variable="cost-per-km-travel" type="number" width="205">0.67</input>
+    <input x="405" multiline="false" y="1108" height="60" variable="cost-per-person-day" type="number" width="205">250.0</input>
+    <input x="405" multiline="false" y="913" height="60" variable="annual-baseline-cost" type="number" width="205">1000.0</input>
+    <input x="405" multiline="false" y="823" height="60" variable="custom-bait-weeks" type="string" width="205">[]</input>
+    <input x="405" multiline="false" y="758" height="60" variable="custom-bait-years" type="string" width="205">[]</input>
+    <slider x="405" step="1" y="648" max="52" width="205" display="commence-baiting-week" height="50" min="1" direction="Horizontal" default="13.0" variable="commence-baiting-week" units="week"></slider>
+    <slider x="405" step="1" y="593" max="50" width="205" display="commence-baiting-year" height="50" min="1" direction="Horizontal" default="3.0" variable="commence-baiting-year" units="year"></slider>
+    <chooser x="405" y="470" height="60" variable="bait-frequency" current="2" width="205" display="bait-frequency">
+      <choice type="string" value="weekly*"></choice>
+      <choice type="string" value="fortnightly*"></choice>
+      <choice type="string" value="4-weeks"></choice>
+      <choice type="string" value="custom*"></choice>
+    </chooser>
+    <note x="405" y="342" backgroundDark="0" fontSize="13" width="200" markdown="false" height="45" textColorDark="-1" textColorLight="-16777216" backgroundLight="0">if bait-density is 'custom', add shapefile:</note>
+    <input x="5" multiline="true" y="445" height="75" variable="landscape-raster" type="string" width="165">gis_layers/glenelg/mtclay_landscape.asc</input>
+    <note x="10" y="1569" backgroundDark="-11033397" fontSize="12" width="150" markdown="false" height="25" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">SURVEY TRANSECTS</note>
+    <note x="10" y="1269" backgroundDark="-11033397" fontSize="12" width="150" markdown="false" height="25" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MOVEMENT BARRIERS</note>
+    <note x="10" y="834" backgroundDark="-11033397" fontSize="12" width="150" markdown="false" height="25" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MONITORING REGIONS</note>
+    <input x="10" multiline="true" y="1674" height="80" variable="survey-transect2-shp" type="string" width="265"></input>
+    <input x="10" multiline="true" y="1599" height="70" variable="survey-transect-shp" type="string" width="265">gis_layers/glenelg/mtclay_transect.shp</input>
+    <input x="10" multiline="true" y="1299" height="65" variable="barrier-shp" type="string" width="260">gis_layers/glenelg/fence.shp</input>
+    <input x="10" multiline="false" y="1369" height="60" variable="propn-permeable-barrier" type="number" width="152">0.0</input>
+    <input x="10" multiline="false" y="1504" height="60" variable="propn-permeable-barrier-2" type="number" width="152">0.0</input>
+    <input x="10" multiline="true" y="1434" height="65" variable="barrier-shp-2" type="string" width="260"></input>
+    <input x="10" multiline="true" y="1204" height="60" variable="region6-shp" type="string" width="165"></input>
+    <input x="10" multiline="true" y="1139" height="60" variable="region5-shp" type="string" width="165"></input>
+    <input x="10" multiline="true" y="1074" height="60" variable="region4-shp" type="string" width="165"></input>
+    <input x="10" multiline="true" y="1009" height="60" variable="region3-shp" type="string" width="165"></input>
+    <input x="10" multiline="true" y="934" height="70" variable="region2-shp" type="string" width="165">gis_layers/glenelg/annya_region.shp</input>
+    <input x="10" multiline="true" y="859" height="70" variable="region-shp" type="string" width="165">gis_layers/glenelg/mtclay_region.shp</input>
+    <slider x="5" step="0.05" y="775" max="10" width="165" display="hab3:hab1" height="50" min="0" direction="Horizontal" default="1.0" variable="hab3:hab1" units="x"></slider>
+    <input x="5" multiline="false" y="710" height="60" variable="third-habitat-raster-value" type="number" width="165">100.0</input>
+    <input x="5" multiline="false" y="590" height="60" variable="second-habitat-raster-value" type="number" width="165">0.0</input>
+    <input x="5" multiline="false" y="525" height="60" variable="uninhabitable-raster-value" type="number" width="165">2.0</input>
+    <slider x="5" step="0.05" y="655" max="10" width="165" display="hab2:hab1" height="50" min="0" direction="Horizontal" default="3.0" variable="hab2:hab1" units="x"></slider>
+    <note x="5" y="415" backgroundDark="-8275240" fontSize="13" width="165" markdown="false" height="26" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">IMPORT LANDSCAPE</note>
+    <note x="190" y="367" backgroundDark="-11033397" fontSize="13" width="205" markdown="false" height="18" textColorDark="-1" textColorLight="-1" backgroundLight="-8275240">SURVIVAL</note>
+    <note x="190" y="654" backgroundDark="-11033397" fontSize="13" width="205" markdown="false" height="18" textColorDark="-1" textColorLight="-16777216" backgroundLight="-11033397">REPRODUCTION</note>
+    <note x="620" y="360" backgroundDark="-11033397" fontSize="13" width="165" markdown="false" height="18" textColorDark="-1" textColorLight="-1" backgroundLight="-11033397">MONITORING</note>
+    <switch x="620" y="381" height="40" on="true" variable="plot?" width="165" display="plot?"></switch>
+    <button x="690" y="10" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="115">territory-demo</button>
+    <button x="690" y="100" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="115">Glenelg-model</button>
+    <plot x="1365" autoPlotX="true" yMax="3.0" autoPlotY="true" yAxis="number per km2" y="75" xMin="0.0" height="283" legend="true" xMax="10.0" yMin="0.0" width="510" xAxis="time step" display="fox density">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="Fox density - region 1" color="-5298144" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Fox density - region 2" color="-955883" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Fox density - region 3" color="-7500403" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Fox density - region 4" color="-8431303" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Fox density - region 5" color="-1184463" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Fox density - region 6" color="-13840069" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="Fox-family - region 1" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="1365" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="proportion of baits" y="365" xMin="0.0" height="228" legend="true" xMax="10.0" yMin="0.0" width="445" xAxis="time step" display="bait take">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="bait-take 1" color="-5298144" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="bait-take 2" color="-955883" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="bait-take 3" color="-9276814" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="bait-take 4" color="-6459832" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="bait-take 5" color="-1184463" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="bait-take 6" color="-13840069" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="1365" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="propn. foxes" y="600" xMin="0.0" height="217" legend="true" xMax="7.0" yMin="0.0" width="365" xAxis="group" display="population structure">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="1" display="cubs" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="F breed" color="-2674135" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="F subord" color="-955883" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="F disperse" color="-1184463" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="M breed" color="-13345367" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="M subord" color="-11221820" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="2" display="M disperse" color="-13840069" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="795" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="Propn. foxes" y="655" xMin="0.0" height="165" legend="false" xMax="10.0" yMin="0.0" width="275" xAxis="Fox age (years)" display="age structure">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="1" display="default" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="1080" autoPlotX="true" yMax="100.0" autoPlotY="true" yAxis="freq" y="655" xMin="0.0" height="165" legend="false" xMax="80.0" yMin="0.0" width="275" xAxis="dispersal distance (km)" display="fox dispersal">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="1" display="default" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="795" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="number" y="825" xMin="0.0" height="175" legend="false" xMax="100.0" yMin="0.0" width="275" xAxis="area (ha)" display="fox home range area (95% MCP)">
+      <setup>set-plot-x-range 0 max fox-hr-areas * 3</setup>
+      <update></update>
+      <pen interval="1.0" mode="1" display="default" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="1080" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="number" y="825" xMin="0.0" height="175" legend="false" xMax="10.0" yMin="0.0" width="275" xAxis="time step" display="number of neighbouring territories">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="min" color="-7500403" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="mean" color="-2674135" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="max" color="-7500403" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="795" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="number" y="1005" xMin="0.0" height="165" legend="false" xMax="10.0" yMin="0.0" width="275" xAxis="time step" display="foxes overlapping transect">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="transect1" color="-2674135" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="transect2" color="-11085214" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <note x="690" y="145" backgroundDark="0" fontSize="13" width="115" markdown="false" height="180" textColorDark="-1" textColorLight="-2674135" backgroundLight="0">IMPORTANT! For the Glenelg-model to work, you must set your working- directory to the location of the FoxNet folder e.g C:/Users/hradskyb/ foxnet</note>
+    <note x="190" y="90" backgroundDark="-1" fontSize="13" width="210" markdown="false" height="18" textColorDark="-14730904" textColorLight="-14730904" backgroundLight="-1">FOX PARAMETERS</note>
+  </widgets>
+  <info>## WHAT IS IT?
+
+(a general understanding of what the model is trying to show or explain)
+
+## HOW IT WORKS
+
+(what rules the agents use to create the overall behavior of the model)
+
+## HOW TO USE IT
+
+(how to use the model, including a description of each of the items in the Interface tab)
+
+## THINGS TO NOTICE
+
+(suggested things for the user to notice while running the model)
+
+## THINGS TO TRY
+
+(suggested things for the user to try to do (move sliders, switches, etc.) with the model)
+
+## EXTENDING THE MODEL
+
+(suggested things to add or change in the Code tab to make the model more complicated, detailed, accurate, etc.)
+
+## NETLOGO FEATURES
+
+(interesting or unusual features of NetLogo that the model uses, particularly in the Code tab; or where workarounds were needed for missing features)
+
+## RELATED MODELS
+
+(models in the NetLogo Models Library and elsewhere which are of related interest)
+
+## CREDITS AND REFERENCES
+
+(a reference to the model's URL on the web if it has one, as well as any other necessary credits, citations, and links)</info>
+  <turtleShapes>
+    <shape name="default" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="5"></point>
+        <point x="40" y="250"></point>
+        <point x="150" y="205"></point>
+        <point x="260" y="250"></point>
+      </polygon>
+    </shape>
+    <shape name="airplane" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="0"></point>
+        <point x="135" y="15"></point>
+        <point x="120" y="60"></point>
+        <point x="120" y="105"></point>
+        <point x="15" y="165"></point>
+        <point x="15" y="195"></point>
+        <point x="120" y="180"></point>
+        <point x="135" y="240"></point>
+        <point x="105" y="270"></point>
+        <point x="120" y="285"></point>
+        <point x="150" y="270"></point>
+        <point x="180" y="285"></point>
+        <point x="210" y="270"></point>
+        <point x="165" y="240"></point>
+        <point x="180" y="180"></point>
+        <point x="285" y="195"></point>
+        <point x="285" y="165"></point>
+        <point x="180" y="105"></point>
+        <point x="180" y="60"></point>
+        <point x="165" y="15"></point>
+      </polygon>
+    </shape>
+    <shape name="arrow" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="0"></point>
+        <point x="0" y="150"></point>
+        <point x="105" y="150"></point>
+        <point x="105" y="293"></point>
+        <point x="195" y="293"></point>
+        <point x="195" y="150"></point>
+        <point x="300" y="150"></point>
+      </polygon>
+    </shape>
+    <shape name="box" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="285"></point>
+        <point x="285" y="225"></point>
+        <point x="285" y="75"></point>
+        <point x="150" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="135"></point>
+        <point x="15" y="75"></point>
+        <point x="150" y="15"></point>
+        <point x="285" y="75"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="15" y="75"></point>
+        <point x="15" y="225"></point>
+        <point x="150" y="285"></point>
+        <point x="150" y="135"></point>
+      </polygon>
+      <line endX="150" startY="285" marked="false" color="255" endY="135" startX="150"></line>
+      <line endX="15" startY="135" marked="false" color="255" endY="75" startX="150"></line>
+      <line endX="285" startY="135" marked="false" color="255" endY="75" startX="150"></line>
+    </shape>
+    <shape name="bug" rotatable="true" editableColorIndex="0">
+      <circle x="96" y="182" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="110" y="127" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <circle x="110" y="75" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <line endX="80" startY="100" marked="true" color="-1920102913" endY="30" startX="150"></line>
+      <line endX="220" startY="100" marked="true" color="-1920102913" endY="30" startX="150"></line>
+    </shape>
+    <shape name="butterfly" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="165"></point>
+        <point x="209" y="199"></point>
+        <point x="225" y="225"></point>
+        <point x="225" y="255"></point>
+        <point x="195" y="270"></point>
+        <point x="165" y="255"></point>
+        <point x="150" y="240"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="165"></point>
+        <point x="89" y="198"></point>
+        <point x="75" y="225"></point>
+        <point x="75" y="255"></point>
+        <point x="105" y="270"></point>
+        <point x="135" y="255"></point>
+        <point x="150" y="240"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="139" y="148"></point>
+        <point x="100" y="105"></point>
+        <point x="55" y="90"></point>
+        <point x="25" y="90"></point>
+        <point x="10" y="105"></point>
+        <point x="10" y="135"></point>
+        <point x="25" y="180"></point>
+        <point x="40" y="195"></point>
+        <point x="85" y="194"></point>
+        <point x="139" y="163"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="162" y="150"></point>
+        <point x="200" y="105"></point>
+        <point x="245" y="90"></point>
+        <point x="275" y="90"></point>
+        <point x="290" y="105"></point>
+        <point x="290" y="135"></point>
+        <point x="275" y="180"></point>
+        <point x="260" y="195"></point>
+        <point x="215" y="195"></point>
+        <point x="162" y="165"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="255"></point>
+        <point x="135" y="225"></point>
+        <point x="120" y="150"></point>
+        <point x="135" y="120"></point>
+        <point x="150" y="105"></point>
+        <point x="165" y="120"></point>
+        <point x="180" y="150"></point>
+        <point x="165" y="225"></point>
+      </polygon>
+      <circle x="135" y="90" marked="false" color="255" diameter="30" filled="true"></circle>
+      <line endX="195" startY="105" marked="false" color="255" endY="60" startX="150"></line>
+      <line endX="105" startY="105" marked="false" color="255" endY="60" startX="150"></line>
+    </shape>
+    <shape name="car" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="300" y="180"></point>
+        <point x="279" y="164"></point>
+        <point x="261" y="144"></point>
+        <point x="240" y="135"></point>
+        <point x="226" y="132"></point>
+        <point x="213" y="106"></point>
+        <point x="203" y="84"></point>
+        <point x="185" y="63"></point>
+        <point x="159" y="50"></point>
+        <point x="135" y="50"></point>
+        <point x="75" y="60"></point>
+        <point x="0" y="150"></point>
+        <point x="0" y="165"></point>
+        <point x="0" y="225"></point>
+        <point x="300" y="225"></point>
+        <point x="300" y="180"></point>
+      </polygon>
+      <circle x="180" y="180" marked="false" color="255" diameter="90" filled="true"></circle>
+      <circle x="30" y="180" marked="false" color="255" diameter="90" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="162" y="80"></point>
+        <point x="132" y="78"></point>
+        <point x="134" y="135"></point>
+        <point x="209" y="135"></point>
+        <point x="194" y="105"></point>
+        <point x="189" y="96"></point>
+        <point x="180" y="89"></point>
+      </polygon>
+      <circle x="47" y="195" marked="true" color="-1920102913" diameter="58" filled="true"></circle>
+      <circle x="195" y="195" marked="true" color="-1920102913" diameter="58" filled="true"></circle>
+    </shape>
+    <shape name="circle" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+    </shape>
+    <shape name="circle 2" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+    </shape>
+    <shape name="cow" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="200" y="193"></point>
+        <point x="197" y="249"></point>
+        <point x="179" y="249"></point>
+        <point x="177" y="196"></point>
+        <point x="166" y="187"></point>
+        <point x="140" y="189"></point>
+        <point x="93" y="191"></point>
+        <point x="78" y="179"></point>
+        <point x="72" y="211"></point>
+        <point x="49" y="209"></point>
+        <point x="48" y="181"></point>
+        <point x="37" y="149"></point>
+        <point x="25" y="120"></point>
+        <point x="25" y="89"></point>
+        <point x="45" y="72"></point>
+        <point x="103" y="84"></point>
+        <point x="179" y="75"></point>
+        <point x="198" y="76"></point>
+        <point x="252" y="64"></point>
+        <point x="272" y="81"></point>
+        <point x="293" y="103"></point>
+        <point x="285" y="121"></point>
+        <point x="255" y="121"></point>
+        <point x="242" y="118"></point>
+        <point x="224" y="167"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="73" y="210"></point>
+        <point x="86" y="251"></point>
+        <point x="62" y="249"></point>
+        <point x="48" y="208"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="25" y="114"></point>
+        <point x="16" y="195"></point>
+        <point x="9" y="204"></point>
+        <point x="23" y="213"></point>
+        <point x="25" y="200"></point>
+        <point x="39" y="123"></point>
+      </polygon>
+    </shape>
+    <shape name="cylinder" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+    </shape>
+    <shape name="dot" rotatable="false" editableColorIndex="0">
+      <circle x="90" y="90" marked="true" color="-1920102913" diameter="120" filled="true"></circle>
+    </shape>
+    <shape name="face happy" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="8" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="255"></point>
+        <point x="90" y="239"></point>
+        <point x="62" y="213"></point>
+        <point x="47" y="191"></point>
+        <point x="67" y="179"></point>
+        <point x="90" y="203"></point>
+        <point x="109" y="218"></point>
+        <point x="150" y="225"></point>
+        <point x="192" y="218"></point>
+        <point x="210" y="203"></point>
+        <point x="227" y="181"></point>
+        <point x="251" y="194"></point>
+        <point x="236" y="217"></point>
+        <point x="212" y="240"></point>
+      </polygon>
+    </shape>
+    <shape name="face neutral" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="7" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <rectangle endX="240" startY="195" marked="false" color="255" endY="225" startX="60" filled="true"></rectangle>
+    </shape>
+    <shape name="face sad" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="8" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="168"></point>
+        <point x="90" y="184"></point>
+        <point x="62" y="210"></point>
+        <point x="47" y="232"></point>
+        <point x="67" y="244"></point>
+        <point x="90" y="220"></point>
+        <point x="109" y="205"></point>
+        <point x="150" y="198"></point>
+        <point x="192" y="205"></point>
+        <point x="210" y="220"></point>
+        <point x="227" y="242"></point>
+        <point x="251" y="229"></point>
+        <point x="236" y="206"></point>
+        <point x="212" y="183"></point>
+      </polygon>
+    </shape>
+    <shape name="fish" rotatable="false" editableColorIndex="0">
+      <polygon color="-1" filled="true" marked="false">
+        <point x="44" y="131"></point>
+        <point x="21" y="87"></point>
+        <point x="15" y="86"></point>
+        <point x="0" y="120"></point>
+        <point x="15" y="150"></point>
+        <point x="0" y="180"></point>
+        <point x="13" y="214"></point>
+        <point x="20" y="212"></point>
+        <point x="45" y="166"></point>
+      </polygon>
+      <polygon color="-1" filled="true" marked="false">
+        <point x="135" y="195"></point>
+        <point x="119" y="235"></point>
+        <point x="95" y="218"></point>
+        <point x="76" y="210"></point>
+        <point x="46" y="204"></point>
+        <point x="60" y="165"></point>
+      </polygon>
+      <polygon color="-1" filled="true" marked="false">
+        <point x="75" y="45"></point>
+        <point x="83" y="77"></point>
+        <point x="71" y="103"></point>
+        <point x="86" y="114"></point>
+        <point x="166" y="78"></point>
+        <point x="135" y="60"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="30" y="136"></point>
+        <point x="151" y="77"></point>
+        <point x="226" y="81"></point>
+        <point x="280" y="119"></point>
+        <point x="292" y="146"></point>
+        <point x="292" y="160"></point>
+        <point x="287" y="170"></point>
+        <point x="270" y="195"></point>
+        <point x="195" y="210"></point>
+        <point x="151" y="212"></point>
+        <point x="30" y="166"></point>
+      </polygon>
+      <circle x="215" y="106" marked="false" color="255" diameter="30" filled="true"></circle>
+    </shape>
+    <shape name="flag" rotatable="false" editableColorIndex="0">
+      <rectangle endX="75" startY="15" marked="true" color="-1920102913" endY="300" startX="60" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="90" y="150"></point>
+        <point x="270" y="90"></point>
+        <point x="90" y="30"></point>
+      </polygon>
+      <line endX="90" startY="135" marked="true" color="-1920102913" endY="135" startX="75"></line>
+      <line endX="90" startY="45" marked="true" color="-1920102913" endY="45" startX="75"></line>
+    </shape>
+    <shape name="flower" rotatable="false" editableColorIndex="0">
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="135" y="120"></point>
+        <point x="165" y="165"></point>
+        <point x="180" y="210"></point>
+        <point x="180" y="240"></point>
+        <point x="150" y="300"></point>
+        <point x="165" y="300"></point>
+        <point x="195" y="240"></point>
+        <point x="195" y="195"></point>
+        <point x="165" y="135"></point>
+      </polygon>
+      <circle x="85" y="132" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="130" y="147" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="192" y="85" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="85" y="40" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="177" y="40" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="177" y="132" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="70" y="85" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="130" y="25" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="96" y="51" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="113" y="68" marked="false" color="255" diameter="74" filled="true"></circle>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="189" y="233"></point>
+        <point x="219" y="188"></point>
+        <point x="249" y="173"></point>
+        <point x="279" y="188"></point>
+        <point x="234" y="218"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="180" y="255"></point>
+        <point x="150" y="210"></point>
+        <point x="105" y="210"></point>
+        <point x="75" y="240"></point>
+        <point x="135" y="240"></point>
+      </polygon>
+    </shape>
+    <shape name="house" rotatable="false" editableColorIndex="0">
+      <rectangle endX="255" startY="120" marked="true" color="-1920102913" endY="285" startX="45" filled="true"></rectangle>
+      <rectangle endX="180" startY="210" marked="false" color="255" endY="285" startX="120" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="15" y="120"></point>
+        <point x="150" y="15"></point>
+        <point x="285" y="120"></point>
+      </polygon>
+      <line endX="270" startY="120" marked="false" color="255" endY="120" startX="30"></line>
+    </shape>
+    <shape name="leaf" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="210"></point>
+        <point x="135" y="195"></point>
+        <point x="120" y="210"></point>
+        <point x="60" y="210"></point>
+        <point x="30" y="195"></point>
+        <point x="60" y="180"></point>
+        <point x="60" y="165"></point>
+        <point x="15" y="135"></point>
+        <point x="30" y="120"></point>
+        <point x="15" y="105"></point>
+        <point x="40" y="104"></point>
+        <point x="45" y="90"></point>
+        <point x="60" y="90"></point>
+        <point x="90" y="105"></point>
+        <point x="105" y="120"></point>
+        <point x="120" y="120"></point>
+        <point x="105" y="60"></point>
+        <point x="120" y="60"></point>
+        <point x="135" y="30"></point>
+        <point x="150" y="15"></point>
+        <point x="165" y="30"></point>
+        <point x="180" y="60"></point>
+        <point x="195" y="60"></point>
+        <point x="180" y="120"></point>
+        <point x="195" y="120"></point>
+        <point x="210" y="105"></point>
+        <point x="240" y="90"></point>
+        <point x="255" y="90"></point>
+        <point x="263" y="104"></point>
+        <point x="285" y="105"></point>
+        <point x="270" y="120"></point>
+        <point x="285" y="135"></point>
+        <point x="240" y="165"></point>
+        <point x="240" y="180"></point>
+        <point x="270" y="195"></point>
+        <point x="240" y="210"></point>
+        <point x="180" y="210"></point>
+        <point x="165" y="195"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="195"></point>
+        <point x="135" y="240"></point>
+        <point x="120" y="255"></point>
+        <point x="105" y="255"></point>
+        <point x="105" y="285"></point>
+        <point x="135" y="285"></point>
+        <point x="165" y="240"></point>
+        <point x="165" y="195"></point>
+      </polygon>
+    </shape>
+    <shape name="line" rotatable="true" editableColorIndex="0">
+      <line endX="150" startY="0" marked="true" color="-1920102913" endY="300" startX="150"></line>
+    </shape>
+    <shape name="line half" rotatable="true" editableColorIndex="0">
+      <line endX="150" startY="0" marked="true" color="-1920102913" endY="150" startX="150"></line>
+    </shape>
+    <shape name="pentagon" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="15"></point>
+        <point x="15" y="120"></point>
+        <point x="60" y="285"></point>
+        <point x="240" y="285"></point>
+        <point x="285" y="120"></point>
+      </polygon>
+    </shape>
+    <shape name="person" rotatable="false" editableColorIndex="0">
+      <circle x="110" y="5" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="105" y="90"></point>
+        <point x="120" y="195"></point>
+        <point x="90" y="285"></point>
+        <point x="105" y="300"></point>
+        <point x="135" y="300"></point>
+        <point x="150" y="225"></point>
+        <point x="165" y="300"></point>
+        <point x="195" y="300"></point>
+        <point x="210" y="285"></point>
+        <point x="180" y="195"></point>
+        <point x="195" y="90"></point>
+      </polygon>
+      <rectangle endX="172" startY="79" marked="true" color="-1920102913" endY="94" startX="127" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="195" y="90"></point>
+        <point x="240" y="150"></point>
+        <point x="225" y="180"></point>
+        <point x="165" y="105"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="105" y="90"></point>
+        <point x="60" y="150"></point>
+        <point x="75" y="180"></point>
+        <point x="135" y="105"></point>
+      </polygon>
+    </shape>
+    <shape name="plant" rotatable="false" editableColorIndex="0">
+      <rectangle endX="165" startY="90" marked="true" color="-1920102913" endY="300" startX="135" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="255"></point>
+        <point x="90" y="210"></point>
+        <point x="45" y="195"></point>
+        <point x="75" y="255"></point>
+        <point x="135" y="285"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="255"></point>
+        <point x="210" y="210"></point>
+        <point x="255" y="195"></point>
+        <point x="225" y="255"></point>
+        <point x="165" y="285"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="180"></point>
+        <point x="90" y="135"></point>
+        <point x="45" y="120"></point>
+        <point x="75" y="180"></point>
+        <point x="135" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="180"></point>
+        <point x="165" y="210"></point>
+        <point x="225" y="180"></point>
+        <point x="255" y="120"></point>
+        <point x="210" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="105"></point>
+        <point x="90" y="60"></point>
+        <point x="45" y="45"></point>
+        <point x="75" y="105"></point>
+        <point x="135" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="105"></point>
+        <point x="165" y="135"></point>
+        <point x="225" y="105"></point>
+        <point x="255" y="45"></point>
+        <point x="210" y="60"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="90"></point>
+        <point x="120" y="45"></point>
+        <point x="150" y="15"></point>
+        <point x="180" y="45"></point>
+        <point x="165" y="90"></point>
+      </polygon>
+    </shape>
+    <shape name="sheep" rotatable="false" editableColorIndex="15">
+      <circle x="203" y="65" marked="true" color="-1" diameter="88" filled="true"></circle>
+      <circle x="70" y="65" marked="true" color="-1" diameter="162" filled="true"></circle>
+      <circle x="150" y="105" marked="true" color="-1" diameter="120" filled="true"></circle>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="218" y="120"></point>
+        <point x="240" y="165"></point>
+        <point x="255" y="165"></point>
+        <point x="278" y="120"></point>
+      </polygon>
+      <circle x="214" y="72" marked="false" color="-1920102913" diameter="67" filled="true"></circle>
+      <rectangle endX="179" startY="223" marked="true" color="-1" endY="298" startX="164" filled="true"></rectangle>
+      <polygon color="-1" filled="true" marked="true">
+        <point x="45" y="285"></point>
+        <point x="30" y="285"></point>
+        <point x="30" y="240"></point>
+        <point x="15" y="195"></point>
+        <point x="45" y="210"></point>
+      </polygon>
+      <circle x="3" y="83" marked="true" color="-1" diameter="150" filled="true"></circle>
+      <rectangle endX="80" startY="221" marked="true" color="-1" endY="296" startX="65" filled="true"></rectangle>
+      <polygon color="-1" filled="true" marked="true">
+        <point x="195" y="285"></point>
+        <point x="210" y="285"></point>
+        <point x="210" y="240"></point>
+        <point x="240" y="210"></point>
+        <point x="195" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="276" y="85"></point>
+        <point x="285" y="105"></point>
+        <point x="302" y="99"></point>
+        <point x="294" y="83"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="219" y="85"></point>
+        <point x="210" y="105"></point>
+        <point x="193" y="99"></point>
+        <point x="201" y="83"></point>
+      </polygon>
+    </shape>
+    <shape name="square" rotatable="false" editableColorIndex="0">
+      <rectangle endX="270" startY="30" marked="true" color="-1920102913" endY="270" startX="30" filled="true"></rectangle>
+    </shape>
+    <shape name="square 2" rotatable="false" editableColorIndex="0">
+      <rectangle endX="270" startY="30" marked="true" color="-1920102913" endY="270" startX="30" filled="true"></rectangle>
+      <rectangle endX="240" startY="60" marked="false" color="255" endY="240" startX="60" filled="true"></rectangle>
+    </shape>
+    <shape name="star" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="151" y="1"></point>
+        <point x="185" y="108"></point>
+        <point x="298" y="108"></point>
+        <point x="207" y="175"></point>
+        <point x="242" y="282"></point>
+        <point x="151" y="216"></point>
+        <point x="59" y="282"></point>
+        <point x="94" y="175"></point>
+        <point x="3" y="108"></point>
+        <point x="116" y="108"></point>
+      </polygon>
+    </shape>
+    <shape name="target" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+      <circle x="60" y="60" marked="true" color="-1920102913" diameter="180" filled="true"></circle>
+      <circle x="90" y="90" marked="false" color="255" diameter="120" filled="true"></circle>
+      <circle x="120" y="120" marked="true" color="-1920102913" diameter="60" filled="true"></circle>
+    </shape>
+    <shape name="tree" rotatable="false" editableColorIndex="0">
+      <circle x="118" y="3" marked="true" color="-1920102913" diameter="94" filled="true"></circle>
+      <rectangle endX="180" startY="195" marked="false" color="-1653716737" endY="300" startX="120" filled="true"></rectangle>
+      <circle x="65" y="21" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="116" y="41" marked="true" color="-1920102913" diameter="127" filled="true"></circle>
+      <circle x="45" y="90" marked="true" color="-1920102913" diameter="120" filled="true"></circle>
+      <circle x="104" y="74" marked="true" color="-1920102913" diameter="152" filled="true"></circle>
+    </shape>
+    <shape name="triangle" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="30"></point>
+        <point x="15" y="255"></point>
+        <point x="285" y="255"></point>
+      </polygon>
+    </shape>
+    <shape name="triangle 2" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="30"></point>
+        <point x="15" y="255"></point>
+        <point x="285" y="255"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="151" y="99"></point>
+        <point x="225" y="223"></point>
+        <point x="75" y="224"></point>
+      </polygon>
+    </shape>
+    <shape name="truck" rotatable="false" editableColorIndex="0">
+      <rectangle endX="195" startY="45" marked="true" color="-1920102913" endY="187" startX="4" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="296" y="193"></point>
+        <point x="296" y="150"></point>
+        <point x="259" y="134"></point>
+        <point x="244" y="104"></point>
+        <point x="208" y="104"></point>
+        <point x="207" y="194"></point>
+      </polygon>
+      <rectangle endX="195" startY="60" marked="false" color="-1" endY="105" startX="195" filled="true"></rectangle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="238" y="112"></point>
+        <point x="252" y="141"></point>
+        <point x="219" y="141"></point>
+        <point x="218" y="112"></point>
+      </polygon>
+      <circle x="234" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <rectangle endX="214" startY="185" marked="true" color="-1920102913" endY="194" startX="181" filled="true"></rectangle>
+      <circle x="144" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <circle x="24" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <circle x="24" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+      <circle x="144" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+      <circle x="234" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+    </shape>
+    <shape name="turtle" rotatable="true" editableColorIndex="0">
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="215" y="204"></point>
+        <point x="240" y="233"></point>
+        <point x="246" y="254"></point>
+        <point x="228" y="266"></point>
+        <point x="215" y="252"></point>
+        <point x="193" y="210"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="195" y="90"></point>
+        <point x="225" y="75"></point>
+        <point x="245" y="75"></point>
+        <point x="260" y="89"></point>
+        <point x="269" y="108"></point>
+        <point x="261" y="124"></point>
+        <point x="240" y="105"></point>
+        <point x="225" y="105"></point>
+        <point x="210" y="105"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="105" y="90"></point>
+        <point x="75" y="75"></point>
+        <point x="55" y="75"></point>
+        <point x="40" y="89"></point>
+        <point x="31" y="108"></point>
+        <point x="39" y="124"></point>
+        <point x="60" y="105"></point>
+        <point x="75" y="105"></point>
+        <point x="90" y="105"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="132" y="85"></point>
+        <point x="134" y="64"></point>
+        <point x="107" y="51"></point>
+        <point x="108" y="17"></point>
+        <point x="150" y="2"></point>
+        <point x="192" y="18"></point>
+        <point x="192" y="52"></point>
+        <point x="169" y="65"></point>
+        <point x="172" y="87"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="85" y="204"></point>
+        <point x="60" y="233"></point>
+        <point x="54" y="254"></point>
+        <point x="72" y="266"></point>
+        <point x="85" y="252"></point>
+        <point x="107" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="119" y="75"></point>
+        <point x="179" y="75"></point>
+        <point x="209" y="101"></point>
+        <point x="224" y="135"></point>
+        <point x="220" y="225"></point>
+        <point x="175" y="261"></point>
+        <point x="128" y="261"></point>
+        <point x="81" y="224"></point>
+        <point x="74" y="135"></point>
+        <point x="88" y="99"></point>
+      </polygon>
+    </shape>
+    <shape name="wheel" rotatable="false" editableColorIndex="0">
+      <circle x="3" y="3" marked="true" color="-1920102913" diameter="294" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+      <line endX="150" startY="285" marked="true" color="-1920102913" endY="15" startX="150"></line>
+      <line endX="285" startY="150" marked="true" color="-1920102913" endY="150" startX="15"></line>
+      <circle x="120" y="120" marked="true" color="-1920102913" diameter="60" filled="true"></circle>
+      <line endX="79" startY="40" marked="true" color="-1920102913" endY="269" startX="216"></line>
+      <line endX="269" startY="84" marked="true" color="-1920102913" endY="221" startX="40"></line>
+      <line endX="269" startY="216" marked="true" color="-1920102913" endY="79" startX="40"></line>
+      <line endX="221" startY="40" marked="true" color="-1920102913" endY="269" startX="84"></line>
+    </shape>
+    <shape name="wolf" rotatable="false" editableColorIndex="0">
+      <polygon color="255" filled="true" marked="false">
+        <point x="253" y="133"></point>
+        <point x="245" y="131"></point>
+        <point x="245" y="133"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="2" y="194"></point>
+        <point x="13" y="197"></point>
+        <point x="30" y="191"></point>
+        <point x="38" y="193"></point>
+        <point x="38" y="205"></point>
+        <point x="20" y="226"></point>
+        <point x="20" y="257"></point>
+        <point x="27" y="265"></point>
+        <point x="38" y="266"></point>
+        <point x="40" y="260"></point>
+        <point x="31" y="253"></point>
+        <point x="31" y="230"></point>
+        <point x="60" y="206"></point>
+        <point x="68" y="198"></point>
+        <point x="75" y="209"></point>
+        <point x="66" y="228"></point>
+        <point x="65" y="243"></point>
+        <point x="82" y="261"></point>
+        <point x="84" y="268"></point>
+        <point x="100" y="267"></point>
+        <point x="103" y="261"></point>
+        <point x="77" y="239"></point>
+        <point x="79" y="231"></point>
+        <point x="100" y="207"></point>
+        <point x="98" y="196"></point>
+        <point x="119" y="201"></point>
+        <point x="143" y="202"></point>
+        <point x="160" y="195"></point>
+        <point x="166" y="210"></point>
+        <point x="172" y="213"></point>
+        <point x="173" y="238"></point>
+        <point x="167" y="251"></point>
+        <point x="160" y="248"></point>
+        <point x="154" y="265"></point>
+        <point x="169" y="264"></point>
+        <point x="178" y="247"></point>
+        <point x="186" y="240"></point>
+        <point x="198" y="260"></point>
+        <point x="200" y="271"></point>
+        <point x="217" y="271"></point>
+        <point x="219" y="262"></point>
+        <point x="207" y="258"></point>
+        <point x="195" y="230"></point>
+        <point x="192" y="198"></point>
+        <point x="210" y="184"></point>
+        <point x="227" y="164"></point>
+        <point x="242" y="144"></point>
+        <point x="259" y="145"></point>
+        <point x="284" y="151"></point>
+        <point x="277" y="141"></point>
+        <point x="293" y="140"></point>
+        <point x="299" y="134"></point>
+        <point x="297" y="127"></point>
+        <point x="273" y="119"></point>
+        <point x="270" y="105"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="-1" y="195"></point>
+        <point x="14" y="180"></point>
+        <point x="36" y="166"></point>
+        <point x="40" y="153"></point>
+        <point x="53" y="140"></point>
+        <point x="82" y="131"></point>
+        <point x="134" y="133"></point>
+        <point x="159" y="126"></point>
+        <point x="188" y="115"></point>
+        <point x="227" y="108"></point>
+        <point x="236" y="102"></point>
+        <point x="238" y="98"></point>
+        <point x="268" y="86"></point>
+        <point x="269" y="92"></point>
+        <point x="281" y="87"></point>
+        <point x="269" y="103"></point>
+        <point x="269" y="113"></point>
+      </polygon>
+    </shape>
+    <shape name="x" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="270" y="75"></point>
+        <point x="225" y="30"></point>
+        <point x="30" y="225"></point>
+        <point x="75" y="270"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="30" y="75"></point>
+        <point x="75" y="30"></point>
+        <point x="270" y="225"></point>
+        <point x="225" y="270"></point>
+      </polygon>
+    </shape>
+  </turtleShapes>
+  <linkShapes>
+    <shape name="default" curviness="0.0">
+      <lines>
+        <line x="-0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+        <line x="0.0" visible="true">
+          <dash value="1.0"></dash>
+          <dash value="0.0"></dash>
+        </line>
+        <line x="0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+      </lines>
+      <indicator>
+        <shape name="link direction" rotatable="true" editableColorIndex="0">
+          <line endX="90" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+          <line endX="210" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+        </shape>
+      </indicator>
+    </shape>
+  </linkShapes>
+  <previewCommands>setup repeat 75 [ go ]</previewCommands>
+  <experiments>
+    <experiment name="carrying-capacity-demo" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="1040">
+      <setup>setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>total-fox-density</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="0.5"></value>
+          <value value="1"></value>
+          <value value="2"></value>
+          <value value="4"></value>
+          <value value="8"></value>
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[0.454]&quot;"></value>
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;none&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.54"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.758"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="110"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.51"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;generate&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="400"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet/foxnet_model&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.378"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="13"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="4.72"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;4-weeks&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.53"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="Carnarvon_agestructure" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="208">
+      <setup>set-patch-size 1
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>no-foxes</metric>
+        <metric>foxes.less1</metric>
+        <metric>foxes.1.2</metric>
+        <metric>foxes.2.3</metric>
+        <metric>foxes.3.4</metric>
+        <metric>foxes.4.5</metric>
+        <metric>foxes.5.6</metric>
+        <metric>foxes.6.7</metric>
+        <metric>foxes.more7</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;none&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="1600"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="33"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="4"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="200"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;custom*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;generate&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[5]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_baseline" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+          <value value="&quot;none&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.74"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;fortnightly*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_baits.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_baiting_baitdensity" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_0.5bait_km.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_1bait_km.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_2bait_km.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_4bait_km.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_6bait_km.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_8bait_km.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.74"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;fortnightly*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_baiting_buffer" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_buffer_1000.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_buffer_2000.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_buffer_4000.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_buffer_6000.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_buffer_8000.shp&quot;"></value>
+          <value value="&quot;gis_layers/glenelg/baiting_scenarios/mtclay_buffer_10000.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.74"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;fortnightly*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_baiting_frequency" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;custom*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[1]&quot;"></value>
+          <value value="&quot;[13]&quot;"></value>
+          <value value="&quot;[25]&quot;"></value>
+          <value value="&quot;[39]&quot;"></value>
+          <value value="&quot;[1 13 25 39]&quot;"></value>
+          <value value="&quot;[1 5 9 13 17 21 25 29 33 37 41 45 49]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.74"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_baits.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_sensitivity_baitefficacy" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.15"></value>
+          <value value="0.24"></value>
+          <value value="0.36"></value>
+          <value value="0.45"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.74"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;fortnightly*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_baits.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_sensitivity_farmforest" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="0.5"></value>
+          <value value="0.8"></value>
+          <value value="1.2"></value>
+          <value value="1.5"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.74"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;fortnightly*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_baits.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_sensitivity_fdisperser" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.35"></value>
+          <value value="0.56"></value>
+          <value value="0.84"></value>
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.74"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;fortnightly*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_baits.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_sensitivity_HRsize" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[1.07]&quot;"></value>
+          <value value="&quot;[1.712]&quot;"></value>
+          <value value="&quot;[2.568]&quot;"></value>
+          <value value="&quot;[3.21]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="3.74"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;fortnightly*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_baits.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="MtClay_sensitivity_littersize" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="702">
+      <setup>set-patch-size 0.5
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>total-fox-density</metric>
+        <metric>all-fox-but-cub-density</metric>
+        <metric>bait-take</metric>
+        <metric>bait-cost</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="1.87"></value>
+          <value value="2.992"></value>
+          <value value="4.488"></value>
+          <value value="5.61"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;custom&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.65"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0.3"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.999"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="21"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_region.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="10"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.39"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;fortnightly*&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="2"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="16"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.18"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;gis_layers/glenelg/mtclay_baits.shp&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;import raster&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.92"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;gis_layers/glenelg/mtclay_landscape.asc&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[2.14]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="Bristol_homerange_density" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="65">
+      <setup>set-patch-size 1
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>fox-family-density</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[0.45]&quot;"></value>
+          <value value="&quot;[0.7]&quot;"></value>
+          <value value="&quot;[1]&quot;"></value>
+          <value value="&quot;[2]&quot;"></value>
+          <value value="&quot;[3]&quot;"></value>
+          <value value="&quot;[6]&quot;"></value>
+          <value value="&quot;[9.6]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;none&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.54"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="1600"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.758"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.378"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="8"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="4"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="13"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="200"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="4.72"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;4-weeks&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.51"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;generate&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.53"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="Bristol_pop_age_structure" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="199">
+      <setup>set-patch-size 1
+setup</setup>
+      <go>go</go>
+      <metrics>
+        <metric>year</metric>
+        <metric>week-of-year</metric>
+        <metric>no-fox-families</metric>
+        <metric>no-cub-foxes</metric>
+        <metric>no-breeding-females</metric>
+        <metric>no-suboordinate-females</metric>
+        <metric>no-alpha-males</metric>
+        <metric>no-suboordinate-males</metric>
+        <metric>no-disperser-females</metric>
+        <metric>no-disperser-males</metric>
+        <metric>no-foxes</metric>
+        <metric>foxes.less1</metric>
+        <metric>foxes.1.2</metric>
+        <metric>foxes.2.3</metric>
+        <metric>foxes.3.4</metric>
+        <metric>foxes.4.5</metric>
+        <metric>foxes.5.6</metric>
+        <metric>foxes.6.7</metric>
+        <metric>foxes.more7</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="count-neighbours">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="density">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout">
+          <value value="&quot;none&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from1yto2y-survival">
+          <value value="0.54"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="Pr-die-if-exposed-100ha">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-size">
+          <value value="1600"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-calculation">
+          <value value="&quot;1 kernel, 1 mean&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="male-dispersers">
+          <value value="0.758"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="range-size">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-ends">
+          <value value="9"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="fox-mortality">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-at-independence">
+          <value value="12"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="working-directory">
+          <value value="&quot;C:/Users/hradskyb/FoxControlPatrol/Dropbox/personal/bron/ibm/foxnet&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="female-dispersers">
+          <value value="0.378"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="initial-fox-density">
+          <value value="8"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="weeks-per-timestep">
+          <value value="4"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cub-birth-season">
+          <value value="13"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region-size">
+          <value value="116"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-season-begins">
+          <value value="37"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-week">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="kernel-percent">
+          <value value="&quot;[95]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-km-travel">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="age-structure">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cell-dimension">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="less1y-survival">
+          <value value="0.48"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="price-per-bait">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="number-of-cubs">
+          <value value="4.72"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="cost-per-person-day">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="person-days-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-frequency">
+          <value value="&quot;4-weeks&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="uninhabitable-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="km-per-baiting-round">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="plot?">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-layout-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="commence-baiting-year">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="second-habitat-raster-value">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="more3y-survival">
+          <value value="0.51"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-source">
+          <value value="&quot;generate&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="hab2:hab1">
+          <value value="1"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="from2yto3y-survival">
+          <value value="0.53"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-density">
+          <value value="0"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="landscape-raster">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="bait-consumption">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="popn-structure">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="region2-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="dispersal-distances">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="survey-transect-shp">
+          <value value="&quot;&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="home-range-area">
+          <value value="&quot;[0.454]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="foxes-on-transect">
+          <value value="false"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="family-density">
+          <value value="true"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="custom-bait-weeks">
+          <value value="&quot;[]&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="propn-cubs-female">
+          <value value="0.5"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+  </experiments>
+</model>
